@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.4.0
+- **Flagship UI & UX Redesign (`JarvisUi`):**
+  - Integrated custom **Plus Jakarta Sans** and **JetBrains Mono** typography alongside a 12-icon `VectorDrawable` pack.
+  - Replaced default radio/switch controls with tactile `OptionGroup` cards, custom pill toggles, ripple feedback, and micro-haptics.
+  - Added **Suggested Actions** starter cards, live `Thinking...` indicator, one-tap `Copy` / `Speak` pills on chat bubbles, and a **1-Tap Quick Neural Engine Switcher** in the HUD header.
+  - Redesigned Settings into 5 smooth animated tabs (`Neural`, `System`, `Voice`, `Orb`, `Security`) with automatic preference persistence, API key masking (`Show` / `Paste`), and custom glassmorphic modals across the entire app.
+
 ## v8.3.0
 - **AndroDive Engine** (Android-native Skydive / DeskDive autonomous control):
   - Persistent `su` / In-App ADB shell pipe (`AndroDiveEngine.fastExec`) for low-latency input dispatch.

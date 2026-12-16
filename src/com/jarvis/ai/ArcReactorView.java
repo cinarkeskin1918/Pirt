@@ -68,10 +68,10 @@ public class ArcReactorView extends View {
         webPaint.setStrokeWidth(2f);
         nodeBgPaint.setStyle(Paint.Style.FILL);
         nodeStrokePaint.setStyle(Paint.Style.STROKE);
-        nodeStrokePaint.setStrokeWidth(2.5f);
-        nodeTextPaint.setColor(Color.parseColor("#E6F7FF"));
-        nodeTextPaint.setTypeface(Typeface.MONOSPACE);
-        nodeTextPaint.setFakeBoldText(true);
+        nodeStrokePaint.setStrokeWidth(2.2f);
+        nodeTextPaint.setColor(Color.parseColor("#F8FAFC"));
+        nodeTextPaint.setTypeface(JarvisUi.fontBold(getContext()));
+        nodeTextPaint.setFakeBoldText(false);
         nodeTextPaint.setTextAlign(Paint.Align.CENTER);
         particlePaint.setStyle(Paint.Style.FILL);
     }

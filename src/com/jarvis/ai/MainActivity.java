@@ -2,7 +2,7 @@ package com.jarvis.ai;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -27,6 +27,7 @@ import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -40,6 +41,7 @@ public class MainActivity extends Activity {
     private ArcReactorView reactorView;
     private TextView stateLabel;
     private TextView rootBadge, subTitleTv;
+    private View thinkingView, starterWrap;
     private TextView cpuCard, ramCard, batCard;
     private LinearLayout chatContainer;
     private ScrollView logScroll;
@@ -101,6 +103,7 @@ public class MainActivity extends Activity {
         }).start();
 
         appendLog("J.A.R.V.I.S.", "All systems initialized and ready, " + JarvisPrefs.getCallName(this) + ".", "#00F0FF");
+        addStarterCards();
     }
 
     private void applyPrivilegeBadge(String priv) {
@@ -121,10 +124,11 @@ public class MainActivity extends Activity {
     }
 
     private void buildCyberpunkHud() {
+        JarvisUi.initFonts(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#060A17"));
-        int pad = dp(14);
+        root.setBackgroundColor(JarvisUi.VOID);
+        int pad = dp(16);
         root.setPadding(pad, dp(10), pad, pad);
 
         // Top Header Bar
@@ -137,85 +141,100 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText("J.A.R.V.I.S.");
-        title.setTextColor(Color.parseColor("#E6F7FF"));
-        title.setTextSize(19f);
-        title.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        title.setLetterSpacing(0.12f);
+        title.setTextColor(JarvisUi.TEXT_PRI);
+        title.setTextSize(20f);
+        title.setTypeface(JarvisUi.fontBold(this));
+        title.setLetterSpacing(0.06f);
         titleCol.addView(title);
 
         subTitleTv = new TextView(this);
-        subTitleTv.setText("NEURAL CORE • " + JarvisPrefs.getProviderLabel(JarvisPrefs.getAiProvider(this)));
-        subTitleTv.setTextColor(Color.parseColor("#00E5FF"));
-        subTitleTv.setTextSize(9.5f);
-        subTitleTv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        subTitleTv.setLetterSpacing(0.14f);
+        subTitleTv.setText("NEURAL CORE • " + JarvisPrefs.getProviderLabel(JarvisPrefs.getAiProvider(this)) + " ▾");
+        subTitleTv.setTextColor(JarvisUi.SKY);
+        subTitleTv.setTextSize(10f);
+        subTitleTv.setTypeface(JarvisUi.fontMono(this));
+        subTitleTv.setLetterSpacing(0.08f);
+        subTitleTv.setPadding(0, dp(2), dp(6), dp(2));
+        subTitleTv.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            showQuickProviderSwitcher();
+        });
         titleCol.addView(subTitleTv);
 
         header.addView(titleCol, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         rootBadge = new TextView(this);
         rootBadge.setText("● CHECKING");
-        rootBadge.setTextColor(Color.parseColor("#FACC15"));
+        rootBadge.setTextColor(JarvisUi.AMBER);
         rootBadge.setTextSize(10.5f);
-        rootBadge.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        rootBadge.setPadding(dp(10), dp(5), dp(10), dp(5));
-        rootBadge.setBackground(cyberBox("#0D1528", "#1E3A5F", 1, 14));
+        rootBadge.setTypeface(JarvisUi.fontMono(this));
+        rootBadge.setPadding(dp(11), dp(6), dp(11), dp(6));
+        rootBadge.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE, JarvisUi.HAIRLINE, 16));
         header.addView(rootBadge);
 
-        Button settingsBtn = new Button(this);
-        settingsBtn.setText("⚙ SETTINGS");
-        settingsBtn.setTextColor(Color.parseColor("#E6F7FF"));
-        settingsBtn.setTextSize(10.5f);
-        settingsBtn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        settingsBtn.setPadding(dp(12), 0, dp(12), 0);
-        settingsBtn.setBackground(cyberBox("#0D1528", "#00E5FF", 1, 14));
-        LinearLayout.LayoutParams cfgLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(34));
+        android.widget.FrameLayout settingsBtn = new android.widget.FrameLayout(this);
+        settingsBtn.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 19), 19));
+        settingsBtn.setClickable(true);
+        settingsBtn.setFocusable(true);
+        android.widget.ImageView gearIv = new android.widget.ImageView(this);
+        gearIv.setImageResource(R.drawable.ic_settings);
+        gearIv.setColorFilter(JarvisUi.TEXT_PRI);
+        int gp = dp(9);
+        gearIv.setPadding(gp, gp, gp, gp);
+        settingsBtn.addView(gearIv, new android.widget.FrameLayout.LayoutParams(dp(38), dp(38)));
+        LinearLayout.LayoutParams cfgLp = new LinearLayout.LayoutParams(dp(38), dp(38));
         cfgLp.leftMargin = dp(8);
-        settingsBtn.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        settingsBtn.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            startActivity(new Intent(this, SettingsActivity.class));
+        });
         header.addView(settingsBtn, cfgLp);
 
         root.addView(header);
 
-        // Neon gradient divider line
-        View div = new View(this);
-        GradientDrawable divGrad = new GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            new int[]{Color.TRANSPARENT, Color.parseColor("#00E5FF"), Color.parseColor("#8B5CF6"), Color.TRANSPARENT}
-        );
-        div.setBackground(divGrad);
-        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1));
-        divLp.topMargin = dp(8);
-        root.addView(div, divLp);
-
-        // Sleek Telemetry Strip
+        // Unified Glass Telemetry Pill (Replaces 3 boxy rectangles)
         LinearLayout telRow = new LinearLayout(this);
         telRow.setOrientation(LinearLayout.HORIZONTAL);
+        telRow.setGravity(Gravity.CENTER_VERTICAL);
+        telRow.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE, JarvisUi.HAIRLINE, 16));
+        telRow.setPadding(dp(4), dp(8), dp(4), dp(8));
         LinearLayout.LayoutParams telLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        telLp.topMargin = dp(8);
+        telLp.topMargin = dp(10);
 
         cpuCard = makeTelemetryCard("CPU\n-- MHz", "#00E5FF");
         ramCard = makeTelemetryCard("RAM\n-- / --", "#8B5CF6");
         batCard = makeTelemetryCard("POWER\n--%", "#00E699");
 
         telRow.addView(cpuCard, cardLp(0));
-        telRow.addView(ramCard, cardLp(dp(8)));
-        telRow.addView(batCard, cardLp(dp(8)));
+        telRow.addView(makeVertDivider());
+        telRow.addView(ramCard, cardLp(0));
+        telRow.addView(makeVertDivider());
+        telRow.addView(batCard, cardLp(0));
         root.addView(telRow, telLp);
 
-        // Arc Reactor & Reasoning-Graph Centerpiece
+        // Arc Reactor with Ambient Radial Glow Backdrop
+        android.widget.FrameLayout arcWrap = new android.widget.FrameLayout(this);
+        View aura = new View(this);
+        GradientDrawable auraBg = new GradientDrawable();
+        auraBg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        auraBg.setGradientRadius(dp(120));
+        auraBg.setColors(new int[]{Color.parseColor("#2400E5FF"), Color.parseColor("#106366F1"), Color.TRANSPARENT});
+        aura.setBackground(auraBg);
+        arcWrap.addView(aura, new android.widget.FrameLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+
         reactorView = new ArcReactorView(this);
-        LinearLayout.LayoutParams arcLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(210));
-        arcLp.gravity = Gravity.CENTER_HORIZONTAL;
-        arcLp.topMargin = dp(2);
         reactorView.setOnCoreClickListener(this::startVoiceInput);
         reactorView.setOnNodeClickListener(this::showNodeOverview);
-        root.addView(reactorView, arcLp);
+        arcWrap.addView(reactorView, new android.widget.FrameLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+
+        LinearLayout.LayoutParams arcLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(164));
+        arcLp.topMargin = dp(4);
+        root.addView(arcWrap, arcLp);
 
         stateLabel = new TextView(this);
-        stateLabel.setText("SYSTEM ONLINE // TAP CORE TO SPEAK");
-        stateLabel.setTextColor(Color.parseColor("#7DD3FC"));
+        stateLabel.setText("SYSTEM ONLINE • TAP CORE TO SPEAK");
+        stateLabel.setTextColor(JarvisUi.TEXT_SEC);
         stateLabel.setTextSize(10.5f);
-        stateLabel.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        stateLabel.setTypeface(JarvisUi.fontMono(this));
         stateLabel.setGravity(Gravity.CENTER);
         root.addView(stateLabel);
 
@@ -268,10 +287,9 @@ public class MainActivity extends Activity {
         chipScroll.addView(chipRow);
         root.addView(chipScroll, chipScrollLp);
 
-        // Chat Bubble Feed
+        // Borderless Elevated Chat Feed
         logScroll = new ScrollView(this);
-        logScroll.setBackground(cyberBox("#091020", "#1B2E4B", 1, 16));
-        logScroll.setPadding(dp(10), dp(10), dp(10), dp(10));
+        logScroll.setPadding(dp(2), dp(6), dp(2), dp(6));
         logScroll.setVerticalScrollBarEnabled(false);
         LinearLayout.LayoutParams logLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
         logLp.topMargin = dp(8);
@@ -291,23 +309,23 @@ public class MainActivity extends Activity {
         logScroll.addView(chatContainer, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         root.addView(logScroll, logLp);
 
-        // Modern Pill Input Dock
+        // Floating Glass Pill Composer
         LinearLayout inputBar = new LinearLayout(this);
         inputBar.setOrientation(LinearLayout.HORIZONTAL);
         inputBar.setGravity(Gravity.CENTER_VERTICAL);
-        inputBar.setBackground(cyberBox("#0D1528", "#1E3A5F", 1, 24));
-        inputBar.setPadding(dp(14), dp(5), dp(6), dp(5));
+        inputBar.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE, Color.parseColor("#22304C"), 28));
+        inputBar.setPadding(dp(18), dp(6), dp(6), dp(6));
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        barLp.topMargin = dp(10);
+        barLp.topMargin = dp(8);
 
         inputBox = new EditText(this);
-        inputBox.setHint("Ask J.A.R.V.I.S. anything...");
-        inputBox.setHintTextColor(Color.parseColor("#547292"));
-        inputBox.setTextColor(Color.parseColor("#E6F7FF"));
+        inputBox.setHint("Message J.A.R.V.I.S...");
+        inputBox.setHintTextColor(JarvisUi.TEXT_MUTED);
+        inputBox.setTextColor(JarvisUi.TEXT_PRI);
         inputBox.setTextSize(14f);
-        inputBox.setTypeface(Typeface.SANS_SERIF);
+        inputBox.setTypeface(JarvisUi.fontMedium(this));
         inputBox.setBackground(null);
-        inputBox.setPadding(0, dp(6), dp(8), dp(6));
+        inputBox.setPadding(0, dp(8), dp(8), dp(8));
         inputBox.setImeOptions(EditorInfo.IME_ACTION_SEND);
         inputBox.setSingleLine(true);
         inputBox.setOnEditorActionListener((v, actionId, event) -> {
@@ -321,27 +339,43 @@ public class MainActivity extends Activity {
         });
         inputBar.addView(inputBox, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button micBtn = new Button(this);
-        micBtn.setText("MIC");
-        micBtn.setTextColor(Color.parseColor("#060A17"));
-        micBtn.setTextSize(11f);
-        micBtn.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        micBtn.setBackground(cyberBox("#00E5FF", "#00E5FF", 1, 18));
-        micBtn.setPadding(0, 0, 0, 0);
-        LinearLayout.LayoutParams micLp = new LinearLayout.LayoutParams(dp(48), dp(36));
+        android.widget.FrameLayout micBtn = new android.widget.FrameLayout(this);
+        micBtn.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 20), 20));
+        micBtn.setClickable(true);
+        micBtn.setFocusable(true);
+        android.widget.ImageView micIv = new android.widget.ImageView(this);
+        micIv.setImageResource(R.drawable.ic_mic);
+        micIv.setColorFilter(JarvisUi.TEXT_PRI);
+        int mp = dp(10);
+        micIv.setPadding(mp, mp, mp, mp);
+        micBtn.addView(micIv, new android.widget.FrameLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout.LayoutParams micLp = new LinearLayout.LayoutParams(dp(40), dp(40));
         micLp.rightMargin = dp(6);
-        micBtn.setOnClickListener(v -> startVoiceInput());
+        micBtn.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            startVoiceInput();
+        });
         inputBar.addView(micBtn, micLp);
 
-        Button sendBtn = new Button(this);
-        sendBtn.setText("➤");
-        sendBtn.setTextColor(Color.parseColor("#00E5FF"));
-        sendBtn.setTextSize(15f);
-        sendBtn.setBackground(cyberBox("#10213D", "#00E5FF", 1, 18));
-        sendBtn.setPadding(0, 0, 0, 0);
-        LinearLayout.LayoutParams sendLp = new LinearLayout.LayoutParams(dp(44), dp(36));
-        sendBtn.setOnClickListener(v -> sendFromInput());
-        inputBar.addView(sendBtn, sendLp);
+        android.widget.FrameLayout sendBtn = new android.widget.FrameLayout(this);
+        GradientDrawable sendGd = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{JarvisUi.CYAN, JarvisUi.SKY}
+        );
+        sendGd.setCornerRadius(dp(20));
+        sendBtn.setBackground(JarvisUi.ripple(this, sendGd, 20));
+        sendBtn.setClickable(true);
+        sendBtn.setFocusable(true);
+        android.widget.ImageView sendIv = new android.widget.ImageView(this);
+        sendIv.setImageResource(R.drawable.ic_send);
+        sendIv.setColorFilter(JarvisUi.VOID);
+        sendIv.setPadding(mp, mp, mp, mp);
+        sendBtn.addView(sendIv, new android.widget.FrameLayout.LayoutParams(dp(40), dp(40)));
+        sendBtn.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            sendFromInput();
+        });
+        inputBar.addView(sendBtn, new LinearLayout.LayoutParams(dp(40), dp(40)));
 
         root.addView(inputBar, barLp);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -352,23 +386,24 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
+    private View makeVertDivider() {
+        View v = new View(this);
+        v.setBackgroundColor(JarvisUi.HAIRLINE);
+        return new View(this) {{
+            setBackgroundColor(JarvisUi.HAIRLINE);
+            setLayoutParams(new LinearLayout.LayoutParams(dp(1), dp(26)));
+        }};
+    }
+
     private TextView makeTelemetryCard(String text, String accentHex) {
         TextView tv = new TextView(this);
         tv.setText(text);
-        tv.setTextColor(Color.parseColor("#E6F7FF"));
+        tv.setTextColor(JarvisUi.TEXT_PRI);
         tv.setTextSize(11f);
-        tv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tv.setTypeface(JarvisUi.fontMono(this));
         tv.setGravity(Gravity.CENTER);
         tv.setLineSpacing(2f, 1.15f);
-        tv.setPadding(dp(8), dp(9), dp(8), dp(9));
-        GradientDrawable gd = new GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[]{Color.parseColor("#111C33"), Color.parseColor("#0A1020")}
-        );
-        gd.setStroke(dp(1), Color.parseColor(accentHex));
-        gd.setAlpha(235);
-        gd.setCornerRadius(dp(14));
-        tv.setBackground(gd);
+        tv.setPadding(dp(6), dp(2), dp(6), dp(2));
         return tv;
     }
 
@@ -379,17 +414,11 @@ public class MainActivity extends Activity {
     }
 
     private void addChip(LinearLayout parent, String label, Runnable action) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextColor(Color.parseColor("#7DD3FC"));
-        b.setTextSize(10.5f);
-        b.setTypeface(Typeface.SANS_SERIF, Typeface.BOLD);
-        b.setBackground(cyberBox("#0D1528", "#1E3A5F", 1, 16));
-        b.setPadding(dp(12), 0, dp(12), 0);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(32));
-        lp.rightMargin = dp(6);
-        b.setOnClickListener(v -> action.run());
-        parent.addView(b, lp);
+        LinearLayout chip = JarvisUi.actionButton(this, 0, label, JarvisUi.BTN_TONAL, v -> action.run());
+        chip.setPadding(dp(14), 0, dp(14), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(33));
+        lp.rightMargin = dp(8);
+        parent.addView(chip, lp);
     }
 
     private GradientDrawable cyberBox(String fillHex, String strokeHex, int strokeDp, int radiusDp) {
@@ -412,19 +441,22 @@ public class MainActivity extends Activity {
     }
 
     private void submitCommand(String text) {
+        removeStarterCards();
         appendLog("YOU", text, "#38BDF8");
+        showThinkingBubble();
         reactorView.setState(ArcReactorView.State.THINKING);
         reactorView.setActiveNode("NEURAL");
-        stateLabel.setText("PROCESSING // NEURAL CORE");
+        stateLabel.setText("PROCESSING • NEURAL CORE");
 
         new Thread(() -> {
             String offline = RootShell.tryOfflineCommand(this, text);
             if (offline != null) {
                 runOnUiThread(() -> {
+                    removeThinkingBubble();
                     appendLog("J.A.R.V.I.S.", offline, "#00F0FF");
                     speakIfEnabled(offline);
                     reactorView.setState(ArcReactorView.State.STANDBY);
-                    stateLabel.setText("SYSTEM ONLINE // TAP CORE TO SPEAK");
+                    stateLabel.setText("SYSTEM ONLINE • TAP CORE TO SPEAK");
                 });
                 return;
             }
@@ -433,6 +465,7 @@ public class MainActivity extends Activity {
             if (resp.isAgentMode) {
                 String goal = (resp.agentGoal != null && !resp.agentGoal.isEmpty()) ? resp.agentGoal : text;
                 runOnUiThread(() -> {
+                    removeThinkingBubble();
                     appendLog("J.A.R.V.I.S.", resp.reply, "#00F0FF");
                     speakIfEnabled(resp.reply);
                     Intent ag = new Intent(this, JarvisService.class);
@@ -448,7 +481,10 @@ public class MainActivity extends Activity {
             }
 
             if ((resp.requiresConfirm || hasDanger) && !resp.commands.isEmpty() && JarvisPrefs.isSafetyShieldEnabled(this)) {
-                runOnUiThread(() -> showDangerDialog(resp));
+                runOnUiThread(() -> {
+                    removeThinkingBubble();
+                    showDangerDialog(resp);
+                });
             } else {
                 executeCommandsAndFinish(resp);
             }
@@ -459,6 +495,7 @@ public class MainActivity extends Activity {
         StringBuilder cmdOut = new StringBuilder();
         for (String c : resp.commands) {
             runOnUiThread(() -> {
+                removeThinkingBubble();
                 reactorView.setActiveNode("ROOT");
                 appendLog("ROOT $", c, "#00E699");
             });
@@ -467,6 +504,7 @@ public class MainActivity extends Activity {
             if (!out.isEmpty()) cmdOut.append(out).append("\n");
         }
         runOnUiThread(() -> {
+            removeThinkingBubble();
             appendLog("J.A.R.V.I.S.", resp.reply, "#00F0FF");
             if (cmdOut.length() > 0) {
                 appendLog("OUTPUT", cmdOut.toString().trim(), "#94A3B8");
@@ -478,42 +516,65 @@ public class MainActivity extends Activity {
     }
 
     private void showNodeOverview(String nodeId) {
-        String title = "NODE // " + nodeId;
-        String body;
-        String actionLabel = "OK";
+        String subtitle;
+        int iconRes;
+        final List<String[]> rows = new ArrayList<>();
+        String actionLabel = null;
         Runnable action = null;
 
         switch (nodeId) {
-            case "NEURAL":
-                body = "Model: " + JarvisPrefs.getModel(this) +
-                       "\nFallback: gemini-3.5-flash -> gemini-2.5-flash-lite" +
-                       "\nAPI Key: " + (JarvisPrefs.getApiKey(this).isEmpty() ? "NOT SET" : "CONFIGURED");
-                actionLabel = "CLEAR CTX";
+            case "NEURAL": {
+                String prov = JarvisPrefs.getAiProvider(this);
+                iconRes = R.drawable.ic_sparkles;
+                subtitle = "Multi-Provider Intelligence Core";
+                rows.add(new String[]{"Provider", JarvisPrefs.getProviderLabel(prov)});
+                rows.add(new String[]{"Model", JarvisPrefs.getProviderModel(this, prov)});
+                rows.add(new String[]{"API Key", JarvisPrefs.AI_FREE.equals(prov) ? "Not Required (Free)" : (JarvisPrefs.getProviderApiKey(this, prov).isEmpty() ? "Missing" : "Configured")});
+                rows.add(new String[]{"Auto-Fallback", JarvisPrefs.isAutoFallbackFree(this) ? "Enabled (Free AI)" : "Disabled"});
+                actionLabel = "Reset Context";
                 action = () -> {
                     GeminiBrain.clearHistory();
                     appendLog("NEURAL", "Conversation context reset.", "#00F0FF");
                 };
                 break;
-            case "ROOT":
+            }
+            case "ROOT": {
                 RootShell.Telemetry t = RootShell.getTelemetry(this);
-                body = "Root Status: " + (rootAvailable ? "ACTIVE (uid=0)" : "DENIED") +
-                       "\nCPU: " + t.cpuFreqMhz + " MHz" +
-                       "\nRAM: " + t.ramUsedMb + " / " + t.ramTotalMb + " MB" +
-                       "\nPower: " + t.batteryPct + "% (" + String.format(Locale.US, "%.1f°C", t.batteryTempC) + ")";
-                actionLabel = "SYS CHECK";
+                String priv = RootShell.getActivePrivilegeMode();
+                iconRes = R.drawable.ic_terminal;
+                subtitle = "Privilege & Hardware Telemetry";
+                rows.add(new String[]{"Privilege", RootShell.PRIV_ROOT.equals(priv) ? "Root (uid=0)" : (RootShell.PRIV_ADB.equals(priv) ? "In-App ADB (uid=2000)" : "Limited")});
+                rows.add(new String[]{"CPU Clock", t.cpuFreqMhz + " MHz"});
+                rows.add(new String[]{"Memory", t.ramUsedMb + " / " + t.ramTotalMb + " MB"});
+                rows.add(new String[]{"Power", t.batteryPct + "% • " + String.format(Locale.US, "%.1f°C", t.batteryTempC)});
+                actionLabel = "System Check";
                 action = () -> submitCommand("battery status");
                 break;
-            case "VISION":
-                body = "Engine: Root-First Hybrid + UIAutomator + Screenshot\nMax Steps: 15\nUnicode Paste Typing: ENABLED";
-                actionLabel = "SCAN SCREEN";
+            }
+            case "VISION": {
+                iconRes = R.drawable.ic_zap;
+                subtitle = "AndroDive Autonomous Screen Engine";
+                rows.add(new String[]{"Mode", JarvisPrefs.isAndroDiveVisionEnabled(this) ? "Hybrid Vision + UI Tree" : "UI Tree Only"});
+                rows.add(new String[]{"Safety Gate", JarvisPrefs.isAndroDiveConfirmGate(this) ? "Armed (Confirm?)" : "Disabled"});
+                rows.add(new String[]{"MCP Server", JarvisPrefs.isAndroDiveMcpEnabled(this) ? "127.0.0.1:8765" : "Standby"});
+                actionLabel = "Scan Screen";
                 action = () -> submitCommand("Summarize what is currently on my screen");
                 break;
-            case "MEMORY":
-                body = JarvisMemory.getSummary(this);
+            }
+            case "MEMORY": {
+                iconRes = R.drawable.ic_shield;
+                subtitle = "Persistent Long-Term Memory";
+                rows.add(new String[]{"Stored Facts", JarvisMemory.getSummary(this)});
                 break;
-            case "TOOLS":
-                body = "Active Tools:\n- Real-Time Google Search\n- Live Weather (wttr.in)\n- Alarm Reminders\n- Daily Briefing";
-                actionLabel = "BRIEFING";
+            }
+            case "TOOLS": {
+                iconRes = R.drawable.ic_orb;
+                subtitle = "Integrated Real-Time Subsystems";
+                rows.add(new String[]{"Web Search", "Live Grounded Search"});
+                rows.add(new String[]{"Weather", "Real-Time Forecast"});
+                rows.add(new String[]{"Scheduler", "Alarm Reminders"});
+                rows.add(new String[]{"Briefing", "Telemetry + Weather"});
+                actionLabel = "Run Briefing";
                 action = () -> {
                     appendLog("YOU", "Daily Briefing", "#38BDF8");
                     new Thread(() -> {
@@ -525,47 +586,124 @@ public class MainActivity extends Activity {
                     }).start();
                 };
                 break;
-            case "VOICE":
-                body = "Engine: " + JarvisPrefs.getVoiceEngine(this) +
-                       "\nWake Mode: " + JarvisPrefs.getWakeMode(this) +
-                       "\nLanguage: " + JarvisPrefs.getVoiceLang(this);
-                actionLabel = "SETTINGS";
+            }
+            case "VOICE": {
+                iconRes = R.drawable.ic_volume;
+                subtitle = "Bilingual Synthesis & Wake Engine";
+                rows.add(new String[]{"TTS Engine", JarvisPrefs.getVoiceEngine(this)});
+                rows.add(new String[]{"Wake Mode", JarvisPrefs.getWakeMode(this)});
+                rows.add(new String[]{"Language", JarvisPrefs.getVoiceLang(this)});
+                actionLabel = "Open Settings";
                 action = () -> startActivity(new Intent(this, SettingsActivity.class));
                 break;
-            default:
-                body = "Subsystem online.";
+            }
+            default: {
+                iconRes = R.drawable.ic_sparkles;
+                subtitle = "Core Subsystem";
+                rows.add(new String[]{"Status", "Online & Operational"});
                 break;
+            }
         }
 
-        AlertDialog.Builder dlg = new AlertDialog.Builder(this)
-            .setTitle(title)
-            .setMessage(body)
-            .setNegativeButton("CLOSE", null);
-        if (action != null) {
-            final Runnable run = action;
-            dlg.setPositiveButton(actionLabel, (d, w) -> run.run());
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 16));
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+
+        for (int i = 0; i < rows.size(); i++) {
+            String[] r = rows.get(i);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, dp(5), 0, dp(5));
+
+            TextView kTv = new TextView(this);
+            kTv.setText(r[0]);
+            kTv.setTextColor(JarvisUi.TEXT_SEC);
+            kTv.setTextSize(12f);
+            kTv.setTypeface(JarvisUi.fontMedium(this));
+            row.addView(kTv, new LinearLayout.LayoutParams(dp(105), LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            TextView vTv = new TextView(this);
+            vTv.setText(r[1]);
+            vTv.setTextColor(JarvisUi.TEXT_PRI);
+            vTv.setTextSize(12.5f);
+            vTv.setTypeface(JarvisUi.fontSemiBold(this));
+            row.addView(vTv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            card.addView(row);
+
+            if (i < rows.size() - 1) {
+                View sep = new View(this);
+                sep.setBackgroundColor(JarvisUi.HAIRLINE);
+                card.addView(sep, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));
+            }
         }
-        dlg.show();
+        content.addView(card);
+
+        final Runnable finalAct = action;
+        final Dialog[] holder = new Dialog[1];
+        holder[0] = JarvisUi.showModal(
+            this,
+            nodeId + " Subsystem",
+            subtitle,
+            content,
+            actionLabel,
+            v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                if (finalAct != null) finalAct.run();
+            },
+            "Close"
+        );
     }
 
     private void showDangerDialog(GeminiBrain.BrainResponse resp) {
         reactorView.setState(ArcReactorView.State.ALERT);
-        stateLabel.setText("SAFETY SHIELD // CONFIRMATION REQUIRED");
+        stateLabel.setText("SAFETY SHIELD • CONFIRMATION REQUIRED");
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        TextView msgTv = new TextView(this);
+        msgTv.setText(resp.reply);
+        msgTv.setTextColor(JarvisUi.TEXT_PRI);
+        msgTv.setTextSize(13f);
+        msgTv.setTypeface(JarvisUi.fontMedium(this));
+        msgTv.setPadding(0, 0, 0, dp(10));
+        content.addView(msgTv);
 
         StringBuilder sb = new StringBuilder();
-        sb.append(resp.reply).append("\n\nCommands:\n");
         for (String c : resp.commands) sb.append("$ ").append(c).append("\n");
+        TextView cmdTv = new TextView(this);
+        cmdTv.setText(sb.toString().trim());
+        cmdTv.setTextColor(JarvisUi.AMBER);
+        cmdTv.setTextSize(11.5f);
+        cmdTv.setTypeface(JarvisUi.fontMono(this));
+        cmdTv.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, Color.parseColor("#4C2B10"), 12));
+        cmdTv.setPadding(dp(12), dp(10), dp(12), dp(10));
+        content.addView(cmdTv);
 
-        new AlertDialog.Builder(this)
-            .setTitle("ROOT SAFETY SHIELD")
-            .setMessage(sb.toString())
-            .setPositiveButton("EXECUTE", (d, w) -> new Thread(() -> executeCommandsAndFinish(resp)).start())
-            .setNegativeButton("ABORT", (d, w) -> {
-                appendLog("SHIELD", "Command execution aborted by user.", "#FF3366");
+        final Dialog[] holder = new Dialog[1];
+        holder[0] = JarvisUi.showModal(
+            this,
+            "Root Safety Shield",
+            "Review command before execution",
+            content,
+            "Execute",
+            v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                new Thread(() -> executeCommandsAndFinish(resp)).start();
+            },
+            "Abort"
+        );
+        holder[0].setOnDismissListener(d -> {
+            if (reactorView.getVisibility() == View.VISIBLE) {
                 reactorView.setState(ArcReactorView.State.STANDBY);
-                stateLabel.setText("SYSTEM ONLINE // TAP CORE TO SPEAK");
-            })
-            .show();
+                stateLabel.setText("SYSTEM ONLINE • TAP CORE TO SPEAK");
+            }
+        });
     }
 
     private void speakIfEnabled(String text) {
@@ -678,31 +816,36 @@ public class MainActivity extends Activity {
 
         LinearLayout bubble = new LinearLayout(this);
         bubble.setOrientation(LinearLayout.VERTICAL);
-        bubble.setPadding(dp(12), dp(8), dp(12), dp(8));
+        bubble.setPadding(dp(14), dp(10), dp(14), dp(10));
 
         if (isUser) {
-            bubble.setBackground(cyberBox("#0E2A47", "#00E5FF", 1, 14));
+            GradientDrawable userGd = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.parseColor("#123052"), Color.parseColor("#0E233D")}
+            );
+            userGd.setCornerRadius(dp(18));
+            bubble.setBackground(userGd);
         } else if (isCode) {
-            bubble.setBackground(cyberBox("#060A14", "#00E699", 1, 10));
+            bubble.setBackground(JarvisUi.cardBg(this, Color.parseColor("#081218"), Color.parseColor("#11332B"), 14));
         } else if ("AGENT".equals(tag)) {
-            bubble.setBackground(cyberBox("#181030", "#8B5CF6", 1, 12));
+            bubble.setBackground(JarvisUi.cardBg(this, Color.parseColor("#161129"), Color.parseColor("#352463"), 16));
         } else {
-            bubble.setBackground(cyberBox("#0D172B", "#1E3A5F", 1, 14));
+            bubble.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE, JarvisUi.HAIRLINE, 18));
         }
 
         TextView head = new TextView(this);
         head.setText(tag + " • " + time);
         head.setTextColor(Color.parseColor(hexColor));
-        head.setTextSize(9.5f);
-        head.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        head.setTextSize(10f);
+        head.setTypeface(JarvisUi.fontMono(this));
         bubble.addView(head);
 
         TextView body = new TextView(this);
         body.setText(msg);
-        body.setTextColor(Color.parseColor(isCode ? "#A7F3D0" : "#E6F7FF"));
+        body.setTextColor(isCode ? Color.parseColor("#A7F3D0") : JarvisUi.TEXT_PRI);
         body.setTextSize(isCode ? 11.5f : 13.5f);
-        body.setTypeface(isCode ? Typeface.MONOSPACE : Typeface.SANS_SERIF);
-        body.setLineSpacing(3f, 1.15f);
+        body.setTypeface(isCode ? JarvisUi.fontMono(this) : JarvisUi.fontMedium(this));
+        body.setLineSpacing(3f, 1.18f);
         body.setTextIsSelectable(true);
         LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -715,9 +858,52 @@ public class MainActivity extends Activity {
         else bubLp.rightMargin = dp(24);
         row.addView(bubble, bubLp);
 
+        if ("J.A.R.V.I.S.".equals(tag) && !msg.startsWith("All systems initialized")) {
+            LinearLayout actRow = new LinearLayout(this);
+            actRow.setOrientation(LinearLayout.HORIZONTAL);
+            actRow.setPadding(dp(4), dp(4), 0, 0);
+
+            TextView copyPill = new TextView(this);
+            copyPill.setText("Copy");
+            copyPill.setTextColor(JarvisUi.TEXT_SEC);
+            copyPill.setTextSize(10.5f);
+            copyPill.setTypeface(JarvisUi.fontSemiBold(this));
+            copyPill.setPadding(dp(10), dp(4), dp(10), dp(4));
+            copyPill.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 10), 10));
+            copyPill.setOnClickListener(v -> {
+                JarvisUi.haptic(v);
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("JARVIS", msg));
+                    Toast.makeText(this, "Copied to clipboard", Toast.LENGTH_SHORT).show();
+                }
+            });
+            LinearLayout.LayoutParams cpLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            cpLp.rightMargin = dp(6);
+            actRow.addView(copyPill, cpLp);
+
+            TextView spkPill = new TextView(this);
+            spkPill.setText("Speak ▶");
+            spkPill.setTextColor(JarvisUi.SKY);
+            spkPill.setTextSize(10.5f);
+            spkPill.setTypeface(JarvisUi.fontSemiBold(this));
+            spkPill.setPadding(dp(10), dp(4), dp(10), dp(4));
+            spkPill.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 10), 10));
+            spkPill.setOnClickListener(v -> {
+                JarvisUi.haptic(v);
+                Intent si = new Intent(this, JarvisService.class);
+                si.setAction(JarvisService.ACTION_SPEAK);
+                si.putExtra(JarvisService.EXTRA_TEXT, msg);
+                startForegroundService(si);
+            });
+            actRow.addView(spkPill);
+            row.addView(actRow);
+        }
+
         if (chatContainer.getChildCount() > 80) {
             chatContainer.removeViewAt(0);
         }
+        JarvisUi.animateFadeIn(row);
         chatContainer.addView(row, rowLp);
         logScroll.postDelayed(() -> logScroll.smoothScrollTo(0, chatContainer.getBottom()), 40);
     }
@@ -763,13 +949,144 @@ public class MainActivity extends Activity {
         }
         handler.post(telemetryTicker);
         if (subTitleTv != null) {
-            subTitleTv.setText("NEURAL CORE • " + JarvisPrefs.getProviderLabel(JarvisPrefs.getAiProvider(this)));
+            subTitleTv.setText("NEURAL CORE • " + JarvisPrefs.getProviderLabel(JarvisPrefs.getAiProvider(this)) + " ▾");
         }
         new Thread(() -> {
             String priv = RootShell.getActivePrivilegeMode();
             rootAvailable = !RootShell.PRIV_NONE.equals(priv);
             runOnUiThread(() -> applyPrivilegeBadge(priv));
         }).start();
+    }
+
+    private void addStarterCards() {
+        removeStarterCards();
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.setPadding(0, dp(6), 0, dp(4));
+
+        TextView hdr = new TextView(this);
+        hdr.setText("SUGGESTED ACTIONS");
+        hdr.setTextColor(JarvisUi.TEXT_MUTED);
+        hdr.setTextSize(10.5f);
+        hdr.setTypeface(JarvisUi.fontMono(this));
+        hdr.setLetterSpacing(0.08f);
+        hdr.setPadding(dp(4), dp(2), 0, dp(8));
+        wrap.addView(hdr);
+
+        addStarterRow(wrap, R.drawable.ic_sparkles, "Daily System Briefing", "CPU, RAM, battery health & live local weather", () -> submitCommand("Give me a quick system and weather briefing"));
+        addStarterRow(wrap, R.drawable.ic_zap, "AndroDive Screen Automation", "Open YouTube and search for Iron Man JARVIS", () -> submitCommand("Open YouTube and search Iron Man JARVIS"));
+        addStarterRow(wrap, R.drawable.ic_terminal, "Optimize Device Memory", "Trim background apps and free system RAM", () -> submitCommand("optimize memory"));
+
+        starterWrap = wrap;
+        chatContainer.addView(wrap);
+        JarvisUi.animateFadeIn(wrap);
+    }
+
+    private void addStarterRow(LinearLayout parent, int iconRes, String title, String sub, Runnable action) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, JarvisUi.SURFACE, JarvisUi.HAIRLINE, 16), 16));
+        row.setPadding(dp(12), dp(11), dp(14), dp(11));
+        row.setClickable(true);
+        row.setFocusable(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+
+        View badge = JarvisUi.iconCircle(this, iconRes, JarvisUi.CYAN, Color.parseColor("#13223D"), 34);
+        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        bLp.rightMargin = dp(12);
+        row.addView(badge, bLp);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        TextView tTv = new TextView(this);
+        tTv.setText(title);
+        tTv.setTextColor(JarvisUi.TEXT_PRI);
+        tTv.setTextSize(13f);
+        tTv.setTypeface(JarvisUi.fontSemiBold(this));
+        col.addView(tTv);
+
+        TextView sTv = new TextView(this);
+        sTv.setText(sub);
+        sTv.setTextColor(JarvisUi.TEXT_SEC);
+        sTv.setTextSize(11f);
+        sTv.setTypeface(JarvisUi.fontMedium(this));
+        col.addView(sTv);
+
+        row.addView(col, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            action.run();
+        });
+        parent.addView(row, lp);
+    }
+
+    private void removeStarterCards() {
+        if (starterWrap != null && chatContainer != null) {
+            chatContainer.removeView(starterWrap);
+            starterWrap = null;
+        }
+    }
+
+    private void showThinkingBubble() {
+        removeThinkingBubble();
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE, JarvisUi.HAIRLINE, 16));
+        card.setPadding(dp(14), dp(10), dp(14), dp(10));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+
+        TextView tv = new TextView(this);
+        tv.setText("J.A.R.V.I.S. is thinking...");
+        tv.setTextColor(JarvisUi.SKY);
+        tv.setTextSize(12.5f);
+        tv.setTypeface(JarvisUi.fontMedium(this));
+        card.addView(tv);
+
+        thinkingView = card;
+        chatContainer.addView(card, lp);
+        JarvisUi.animateFadeIn(card);
+    }
+
+    private void removeThinkingBubble() {
+        if (thinkingView != null && chatContainer != null) {
+            chatContainer.removeView(thinkingView);
+            thinkingView = null;
+        }
+    }
+
+    private void showQuickProviderSwitcher() {
+        ScrollView sv = new ScrollView(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(box);
+
+        JarvisUi.OptionGroup grp = new JarvisUi.OptionGroup(this);
+        grp.addOption(box, JarvisPrefs.AI_FREE, R.drawable.ic_zap, "Free Unlimited AI", "Zero API key required");
+        grp.addOption(box, JarvisPrefs.AI_GEMINI, R.drawable.ic_sparkles, "Google Gemini", "Native Gemini & Vision");
+        grp.addOption(box, JarvisPrefs.AI_OPENAI, R.drawable.ic_sparkles, "OpenAI ChatGPT", "GPT-4o / o3-mini");
+        grp.addOption(box, JarvisPrefs.AI_CLAUDE, R.drawable.ic_sparkles, "Anthropic Claude", "Claude 3.7 Sonnet / Haiku");
+        grp.addOption(box, JarvisPrefs.AI_GROK, R.drawable.ic_sparkles, "xAI Grok", "Grok 3 / Grok Vision");
+        grp.addOption(box, JarvisPrefs.AI_DEEPSEEK, R.drawable.ic_sparkles, "DeepSeek", "DeepSeek Chat / Reasoner");
+        grp.addOption(box, JarvisPrefs.AI_QWEN, R.drawable.ic_sparkles, "Alibaba Qwen", "Qwen Max / Plus / Turbo");
+        grp.addOption(box, JarvisPrefs.AI_GROQ, R.drawable.ic_zap, "Groq Ultra-Fast", "Llama 3.3 70B");
+        grp.addOption(box, JarvisPrefs.AI_OPENROUTER, R.drawable.ic_orb, "OpenRouter", "All models & :free tier");
+        grp.setSelectedKey(JarvisPrefs.getAiProvider(this));
+
+        final Dialog[] holder = new Dialog[1];
+        grp.setOnChangeListener(() -> {
+            JarvisPrefs.setAiProvider(this, grp.getSelectedKey());
+            if (subTitleTv != null) {
+                subTitleTv.setText("NEURAL CORE • " + JarvisPrefs.getProviderLabel(grp.getSelectedKey()) + " ▾");
+            }
+            if (holder[0] != null) holder[0].dismiss();
+            Toast.makeText(this, "Switched to " + JarvisPrefs.getProviderLabel(grp.getSelectedKey()), Toast.LENGTH_SHORT).show();
+        });
+
+        holder[0] = JarvisUi.showModal(this, "Switch Neural Engine", "Tap any provider to activate immediately", sv, null, null, "Close");
     }
 
     @Override

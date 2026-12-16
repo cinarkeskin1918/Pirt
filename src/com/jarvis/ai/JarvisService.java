@@ -71,6 +71,7 @@ public class JarvisService extends Service {
     public void onCreate() {
         super.onCreate();
         RootShell.init(this);
+        JarvisUi.initFonts(this);
         powerManager = (PowerManager) getSystemService(POWER_SERVICE);
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         createNotificationChannel();
@@ -404,20 +405,21 @@ public class JarvisService extends Service {
             bar.setOrientation(LinearLayout.HORIZONTAL);
             bar.setGravity(Gravity.CENTER_VERTICAL);
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(Color.parseColor("#EE070D1F"));
-            bg.setStroke(dp(1), Color.parseColor("#A855F7"));
-            bg.setCornerRadius(dp(14));
+            bg.setColor(Color.parseColor("#F00C1220"));
+            bg.setStroke(dp(1), Color.parseColor("#2A3B5E"));
+            bg.setCornerRadius(dp(18));
             bar.setBackground(bg);
-            bar.setPadding(dp(12), dp(6), dp(8), dp(6));
+            bar.setPadding(dp(14), dp(7), dp(8), dp(7));
 
             agentBannerText = new TextView(this);
-            agentBannerText.setTextColor(Color.parseColor("#E6F7FF"));
-            agentBannerText.setTextSize(11f);
-            agentBannerText.setTypeface(Typeface.MONOSPACE);
+            agentBannerText.setTextColor(JarvisUi.TEXT_PRI);
+            agentBannerText.setTextSize(11.5f);
+            agentBannerText.setTypeface(JarvisUi.fontSemiBold(this));
             agentBannerText.setMaxWidth(dp(220));
             bar.addView(agentBannerText, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-            Button stopBtn = makeBoxBtn("STOP", "#FF2A5F", "#FF2A5F", "#FFFFFF");
+            Button stopBtn = makeBoxBtn("STOP", "#F43F5E", "#F43F5E", "#FFFFFF");
+            stopBtn.setTypeface(JarvisUi.fontBold(this));
             stopBtn.setOnClickListener(v -> {
                 ScreenAgent.stop();
                 hideAgentBanner();
@@ -530,11 +532,11 @@ public class JarvisService extends Service {
 
         if (statusPillView == null) {
             TextView tv = new TextView(this);
-            tv.setTextColor(Color.parseColor("#E6F7FF"));
+            tv.setTextColor(JarvisUi.TEXT_PRI);
             tv.setTextSize(12f);
-            tv.setTypeface(Typeface.MONOSPACE);
-            tv.setPadding(dp(12), dp(8), dp(12), dp(8));
-            tv.setMaxWidth(dp(280));
+            tv.setTypeface(JarvisUi.fontSemiBold(this));
+            tv.setPadding(dp(16), dp(9), dp(16), dp(9));
+            tv.setMaxWidth(dp(290));
             WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -552,9 +554,9 @@ public class JarvisService extends Service {
             }
         }
         GradientDrawable gd = new GradientDrawable();
-        gd.setColor(Color.parseColor("#EE070D1F"));
+        gd.setColor(Color.parseColor("#F00C1220"));
         gd.setStroke(dp(1), Color.parseColor(strokeHex));
-        gd.setCornerRadius(dp(14));
+        gd.setCornerRadius(dp(20));
         statusPillView.setBackground(gd);
         statusPillView.setText(text);
 
@@ -576,11 +578,11 @@ public class JarvisService extends Service {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#F2050814"));
-        bg.setStroke(dp(2), Color.parseColor("#00F0FF"));
-        bg.setCornerRadius(dp(14));
+        bg.setColor(Color.parseColor("#F50C1220"));
+        bg.setStroke(dp(1), Color.parseColor("#24314D"));
+        bg.setCornerRadius(dp(22));
         box.setBackground(bg);
-        box.setPadding(dp(14), dp(12), dp(14), dp(12));
+        box.setPadding(dp(16), dp(14), dp(16), dp(14));
 
         // Top bar
         LinearLayout top = new LinearLayout(this);
@@ -588,26 +590,28 @@ public class JarvisService extends Service {
         top.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText("J.A.R.V.I.S. // QUICK CMD");
-        title.setTextColor(Color.parseColor("#00F0FF"));
-        title.setTextSize(13f);
-        title.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        title.setText("J.A.R.V.I.S. Quick Command");
+        title.setTextColor(JarvisUi.TEXT_PRI);
+        title.setTextSize(14f);
+        title.setTypeface(JarvisUi.fontBold(this));
         top.addView(title, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button hudBtn = makeBoxBtn("HUD", "#0A1128", "#0077FF", "#00F0FF");
+        Button hudBtn = makeBoxBtn("HUD", "#131B2E", "#24314D", "#38BDF8");
+        hudBtn.setTypeface(JarvisUi.fontSemiBold(this));
         hudBtn.setOnClickListener(v -> {
             hideQuickCommandBox();
             Intent launch = new Intent(JarvisService.this, MainActivity.class);
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(launch);
         });
-        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(dp(50), dp(30));
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(dp(54), dp(32));
         hLp.rightMargin = dp(6);
         top.addView(hudBtn, hLp);
 
-        Button closeBtn = makeBoxBtn("X", "#0A1128", "#FF2A5F", "#FF2A5F");
+        Button closeBtn = makeBoxBtn("✕", "#28111D", "#4C1D30", "#FDA4AF");
+        closeBtn.setTypeface(JarvisUi.fontBold(this));
         closeBtn.setOnClickListener(v -> hideQuickCommandBox());
-        top.addView(closeBtn, new LinearLayout.LayoutParams(dp(38), dp(30)));
+        top.addView(closeBtn, new LinearLayout.LayoutParams(dp(38), dp(32)));
         box.addView(top);
 
         // Quick Action Row
@@ -679,17 +683,17 @@ public class JarvisService extends Service {
         rowLp.topMargin = dp(8);
 
         EditText et = new EditText(this);
-        et.setHint("Order J.A.R.V.I.S...");
-        et.setHintTextColor(Color.parseColor("#476B85"));
-        et.setTextColor(Color.parseColor("#E6F7FF"));
-        et.setTextSize(14f);
-        et.setTypeface(Typeface.MONOSPACE);
+        et.setHint("Message J.A.R.V.I.S...");
+        et.setHintTextColor(JarvisUi.TEXT_MUTED);
+        et.setTextColor(JarvisUi.TEXT_PRI);
+        et.setTextSize(13.5f);
+        et.setTypeface(JarvisUi.fontMedium(this));
         GradientDrawable etBg = new GradientDrawable();
-        etBg.setColor(Color.parseColor("#0A1128"));
-        etBg.setStroke(dp(1), Color.parseColor("#00F0FF"));
-        etBg.setCornerRadius(dp(8));
+        etBg.setColor(JarvisUi.SURFACE_ALT);
+        etBg.setStroke(dp(1), JarvisUi.HAIRLINE);
+        etBg.setCornerRadius(dp(14));
         et.setBackground(etBg);
-        et.setPadding(dp(10), dp(8), dp(10), dp(8));
+        et.setPadding(dp(12), dp(9), dp(12), dp(9));
         et.setSingleLine(true);
         et.setImeOptions(EditorInfo.IME_ACTION_SEND);
         row.addView(et, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -909,25 +913,26 @@ public class JarvisService extends Service {
         }
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(18), dp(16), dp(18), dp(16));
+        card.setPadding(dp(20), dp(18), dp(20), dp(18));
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#F50A1224"));
-        bg.setStroke(dp(2), Color.parseColor("#F59E0B"));
-        bg.setCornerRadius(dp(18));
+        bg.setColor(Color.parseColor("#F70C1220"));
+        bg.setStroke(dp(1), Color.parseColor("#F59E0B"));
+        bg.setCornerRadius(dp(22));
         card.setBackground(bg);
 
         TextView tTv = new TextView(this);
-        tTv.setText("⚠ ANDRODIVE SAFETY GATE // " + title);
-        tTv.setTextColor(Color.parseColor("#F59E0B"));
-        tTv.setTextSize(13f);
-        tTv.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tTv.setText("AndroDive Safety Gate");
+        tTv.setTextColor(JarvisUi.AMBER);
+        tTv.setTextSize(15f);
+        tTv.setTypeface(JarvisUi.fontBold(this));
         card.addView(tTv);
 
         TextView dTv = new TextView(this);
-        dTv.setText(detail);
-        dTv.setTextColor(Color.parseColor("#E6F7FF"));
+        dTv.setText(title + "\n" + detail);
+        dTv.setTextColor(JarvisUi.TEXT_PRI);
         dTv.setTextSize(13f);
-        dTv.setPadding(0, dp(10), 0, dp(14));
+        dTv.setTypeface(JarvisUi.fontMedium(this));
+        dTv.setPadding(0, dp(8), 0, dp(16));
         card.addView(dTv);
 
         LinearLayout row = new LinearLayout(this);
