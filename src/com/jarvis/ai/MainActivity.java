@@ -42,6 +42,13 @@ public class MainActivity extends Activity {
     private TextView stateLabel;
     private TextView rootBadge, subTitleTv;
     private View thinkingView, starterWrap;
+    private LinearLayout modeBar, devBar, terminalWrap;
+    private View arcWrapView, chipScrollView;
+    private final TextView[] modePills = new TextView[3];
+    private TextView devWsTv, devStopBtn, terminalLogTv, termCwdTv;
+    private ScrollView terminalScroll;
+    private int activeMode = 0; // 0=Chat, 1=Dev Agent, 2=Terminal
+    private String termCwd = "/storage/emulated/0/Download";
     private TextView cpuCard, ramCard, batCard;
     private LinearLayout chatContainer;
     private ScrollView logScroll;
@@ -104,6 +111,7 @@ public class MainActivity extends Activity {
 
         appendLog("J.A.R.V.I.S.", "All systems initialized and ready, " + JarvisPrefs.getCallName(this) + ".", "#00F0FF");
         addStarterCards();
+        switchMainMode(0);
     }
 
     private void applyPrivilegeBadge(String priv) {
@@ -228,6 +236,7 @@ public class MainActivity extends Activity {
 
         LinearLayout.LayoutParams arcLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(164));
         arcLp.topMargin = dp(4);
+        arcWrapView = arcWrap;
         root.addView(arcWrap, arcLp);
 
         stateLabel = new TextView(this);
@@ -285,7 +294,112 @@ public class MainActivity extends Activity {
             appendLog("J.A.R.V.I.S.", "Console cleared, " + JarvisPrefs.getCallName(this) + ".", "#00F0FF");
         });
         chipScroll.addView(chipRow);
+        chipScrollView = chipScroll;
         root.addView(chipScroll, chipScrollLp);
+
+        // Optional 3-Mode Segmented Switcher (Chat | Dev Agent | Terminal)
+        modeBar = new LinearLayout(this);
+        modeBar.setOrientation(LinearLayout.HORIZONTAL);
+        modeBar.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE, JarvisUi.HAIRLINE, 14));
+        modeBar.setPadding(dp(4), dp(4), dp(4), dp(4));
+        LinearLayout.LayoutParams mbLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        mbLp.topMargin = dp(8);
+        String[] modes = {"Chat", "Dev Agent", "Terminal"};
+        for (int i = 0; i < 3; i++) {
+            final int mIdx = i;
+            TextView mp = new TextView(this);
+            mp.setText(modes[i]);
+            mp.setGravity(Gravity.CENTER);
+            mp.setTextSize(11.5f);
+            mp.setTypeface(JarvisUi.fontSemiBold(this));
+            mp.setPadding(0, dp(7), 0, dp(7));
+            mp.setOnClickListener(v -> {
+                JarvisUi.haptic(v);
+                switchMainMode(mIdx);
+            });
+            modePills[i] = mp;
+            modeBar.addView(mp, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        root.addView(modeBar, mbLp);
+
+        // Dev Agent Workspace Bar (visible in Dev Agent mode)
+        devBar = new LinearLayout(this);
+        devBar.setOrientation(LinearLayout.HORIZONTAL);
+        devBar.setGravity(Gravity.CENTER_VERTICAL);
+        devBar.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 12));
+        devBar.setPadding(dp(12), dp(7), dp(8), dp(7));
+        LinearLayout.LayoutParams dbLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        dbLp.topMargin = dp(6);
+
+        devWsTv = new TextView(this);
+        devWsTv.setText("📁 " + JarvisPrefs.getDevWorkspace(this));
+        devWsTv.setTextColor(JarvisUi.SKY);
+        devWsTv.setTextSize(11f);
+        devWsTv.setTypeface(JarvisUi.fontMono(this));
+        devWsTv.setSingleLine(true);
+        devWsTv.setOnClickListener(v -> showWorkspacePickerDialog());
+        devBar.addView(devWsTv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        devStopBtn = new TextView(this);
+        devStopBtn.setText("STOP");
+        devStopBtn.setTextColor(Color.WHITE);
+        devStopBtn.setTextSize(10.5f);
+        devStopBtn.setTypeface(JarvisUi.fontBold(this));
+        devStopBtn.setPadding(dp(10), dp(4), dp(10), dp(4));
+        devStopBtn.setBackground(JarvisUi.cardBg(this, JarvisUi.ROSE, JarvisUi.ROSE, 8));
+        devStopBtn.setVisibility(View.GONE);
+        devStopBtn.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            CodingAgent.stop();
+        });
+        devBar.addView(devStopBtn);
+        devBar.setVisibility(View.GONE);
+        root.addView(devBar, dbLp);
+
+        // Built-in Interactive Root/ADB Terminal (visible in Terminal mode)
+        terminalWrap = new LinearLayout(this);
+        terminalWrap.setOrientation(LinearLayout.VERTICAL);
+        terminalWrap.setBackground(JarvisUi.cardBg(this, Color.parseColor("#060A14"), JarvisUi.HAIRLINE, 16));
+        terminalWrap.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams twLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+        twLp.topMargin = dp(8);
+
+        termCwdTv = new TextView(this);
+        termCwdTv.setText("root@android:" + termCwd + " $");
+        termCwdTv.setTextColor(JarvisUi.EMERALD);
+        termCwdTv.setTextSize(11f);
+        termCwdTv.setTypeface(JarvisUi.fontMono(this));
+        termCwdTv.setPadding(0, 0, 0, dp(6));
+        terminalWrap.addView(termCwdTv);
+
+        HorizontalScrollView tChipScroll = new HorizontalScrollView(this);
+        tChipScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout tChipRow = new LinearLayout(this);
+        tChipRow.setOrientation(LinearLayout.HORIZONTAL);
+        String[] tCmds = {"ls -la", "pwd", "id", "df -h", "ps -A | head -n 15", "git status"};
+        for (String tc : tCmds) {
+            addChip(tChipRow, tc, () -> runTerminalCommand(tc));
+        }
+        addChip(tChipRow, "Clear", () -> {
+            if (terminalLogTv != null) terminalLogTv.setText("");
+        });
+        tChipScroll.addView(tChipRow);
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        tcLp.bottomMargin = dp(8);
+        terminalWrap.addView(tChipScroll, tcLp);
+
+        terminalScroll = new ScrollView(this);
+        terminalLogTv = new TextView(this);
+        terminalLogTv.setTextColor(Color.parseColor("#CBD5E1"));
+        terminalLogTv.setTextSize(11.5f);
+        terminalLogTv.setTypeface(JarvisUi.fontMono(this));
+        terminalLogTv.setLineSpacing(2f, 1.15f);
+        terminalLogTv.setTextIsSelectable(true);
+        terminalLogTv.setText("J.A.R.V.I.S. Root/ADB Terminal ready.\n");
+        terminalScroll.addView(terminalLogTv);
+        terminalWrap.addView(terminalScroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        terminalWrap.setVisibility(View.GONE);
+        root.addView(terminalWrap, twLp);
 
         // Borderless Elevated Chat Feed
         logScroll = new ScrollView(this);
@@ -441,6 +555,14 @@ public class MainActivity extends Activity {
     }
 
     private void submitCommand(String text) {
+        if (activeMode == 2) {
+            runTerminalCommand(text);
+            return;
+        }
+        if (activeMode == 1) {
+            runDevAgentTask(text);
+            return;
+        }
         removeStarterCards();
         appendLog("YOU", text, "#38BDF8");
         showThinkingBubble();
@@ -951,11 +1073,179 @@ public class MainActivity extends Activity {
         if (subTitleTv != null) {
             subTitleTv.setText("NEURAL CORE • " + JarvisPrefs.getProviderLabel(JarvisPrefs.getAiProvider(this)) + " ▾");
         }
+        boolean devOn = JarvisPrefs.isDevAgentEnabled(this);
+        if (modeBar != null) modeBar.setVisibility(devOn ? View.VISIBLE : View.GONE);
+        if (!devOn && activeMode != 0) switchMainMode(0);
+        if (devWsTv != null) devWsTv.setText("📁 " + JarvisPrefs.getDevWorkspace(this));
         new Thread(() -> {
             String priv = RootShell.getActivePrivilegeMode();
             rootAvailable = !RootShell.PRIV_NONE.equals(priv);
             runOnUiThread(() -> applyPrivilegeBadge(priv));
         }).start();
+    }
+
+    private void switchMainMode(int mode) {
+        activeMode = mode;
+        for (int i = 0; i < 3; i++) {
+            boolean act = (i == mode);
+            if (modePills[i] != null) {
+                modePills[i].setBackground(act ? JarvisUi.cardBg(this, JarvisUi.CYAN, JarvisUi.CYAN, 11) : null);
+                modePills[i].setTextColor(act ? JarvisUi.VOID : JarvisUi.TEXT_SEC);
+            }
+        }
+        boolean isTerm = (mode == 2);
+        boolean isDev = (mode == 1);
+        if (arcWrapView != null) arcWrapView.setVisibility(isTerm ? View.GONE : View.VISIBLE);
+        if (stateLabel != null) stateLabel.setVisibility(isTerm ? View.GONE : View.VISIBLE);
+        if (chipScrollView != null) chipScrollView.setVisibility(mode == 0 ? View.VISIBLE : View.GONE);
+        if (devBar != null) devBar.setVisibility(isDev ? View.VISIBLE : View.GONE);
+        if (logScroll != null) logScroll.setVisibility(isTerm ? View.GONE : View.VISIBLE);
+        if (terminalWrap != null) terminalWrap.setVisibility(isTerm ? View.VISIBLE : View.GONE);
+        if (inputBox != null) {
+            if (isTerm) inputBox.setHint("$ Enter root / ADB shell command...");
+            else if (isDev) inputBox.setHint("Give Dev Agent a coding or root task...");
+            else inputBox.setHint("Message J.A.R.V.I.S...");
+        }
+    }
+
+    private void showWorkspacePickerDialog() {
+        android.widget.EditText et = new android.widget.EditText(this);
+        et.setText(JarvisPrefs.getDevWorkspace(this));
+        et.setTextColor(JarvisUi.TEXT_PRI);
+        et.setTextSize(13f);
+        et.setTypeface(JarvisUi.fontMono(this));
+        et.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 12));
+        et.setPadding(dp(12), dp(10), dp(12), dp(10));
+
+        final Dialog[] holder = new Dialog[1];
+        holder[0] = JarvisUi.showModal(this, "Dev Workspace Path", "Active directory for Dev Agent & Terminal", et, "Set Path", v -> {
+            String p = et.getText().toString().trim();
+            if (!p.isEmpty()) {
+                JarvisPrefs.setDevWorkspace(this, p);
+                termCwd = p;
+                if (devWsTv != null) devWsTv.setText("📁 " + p);
+                if (termCwdTv != null) termCwdTv.setText("root@android:" + termCwd + " $");
+            }
+            if (holder[0] != null) holder[0].dismiss();
+        }, "Cancel");
+    }
+
+    private void runTerminalCommand(String cmd) {
+        if (terminalLogTv == null) return;
+        String trimmed = cmd.trim();
+        terminalLogTv.append("\n$ " + trimmed + "\n");
+        if (trimmed.startsWith("cd ")) {
+            String target = trimmed.substring(3).trim();
+            String next = target.startsWith("/") ? target : (termCwd.endsWith("/") ? termCwd + target : termCwd + "/" + target);
+            new Thread(() -> {
+                RootShell.ExecResult r = RootShell.exec("cd \"" + next.replace("\"", "\\\"") + "\" && pwd", 4000);
+                runOnUiThread(() -> {
+                    if (r.exitCode == 0 && r.stdout != null && !r.stdout.trim().isEmpty()) {
+                        termCwd = r.stdout.trim();
+                        termCwdTv.setText("root@android:" + termCwd + " $");
+                    } else {
+                        terminalLogTv.append(r.combined() + "\n");
+                    }
+                    terminalScroll.post(() -> terminalScroll.fullScroll(View.FOCUS_DOWN));
+                });
+            }).start();
+            return;
+        }
+        new Thread(() -> {
+            RootShell.ExecResult r = RootShell.exec("cd \"" + termCwd.replace("\"", "\\\"") + "\" && " + trimmed, 15000);
+            String out = r.combined();
+            runOnUiThread(() -> {
+                if (!out.isEmpty()) terminalLogTv.append(out + "\n");
+                else terminalLogTv.append("(exit " + r.exitCode + ")\n");
+                terminalScroll.post(() -> terminalScroll.fullScroll(View.FOCUS_DOWN));
+            });
+        }).start();
+    }
+
+    private void runDevAgentTask(String goal) {
+        removeStarterCards();
+        appendLog("YOU", goal, "#38BDF8");
+        showThinkingBubble();
+        if (devStopBtn != null) devStopBtn.setVisibility(View.VISIBLE);
+        reactorView.setState(ArcReactorView.State.THINKING);
+        reactorView.setActiveNode("TOOLS");
+        stateLabel.setText("DEV AGENT • WORKING");
+
+        CodingAgent.runTask(this, goal, new CodingAgent.Callback() {
+            @Override
+            public void onToolStep(int step, String tool, String summary, String output, boolean ok) {
+                runOnUiThread(() -> {
+                    removeThinkingBubble();
+                    appendToolCard(step, tool, summary, output, ok);
+                    showThinkingBubble();
+                });
+            }
+
+            @Override
+            public void onConfirmRequired(String tool, String detail, java.util.concurrent.atomic.AtomicBoolean approved, java.util.concurrent.CountDownLatch latch) {
+                runOnUiThread(() -> {
+                    TextView tv = new TextView(MainActivity.this);
+                    tv.setText(detail);
+                    tv.setTextColor(JarvisUi.AMBER);
+                    tv.setTextSize(12f);
+                    tv.setTypeface(JarvisUi.fontMono(MainActivity.this));
+                    tv.setBackground(JarvisUi.cardBg(MainActivity.this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 12));
+                    tv.setPadding(dp(12), dp(10), dp(12), dp(10));
+
+                    final Dialog[] holder = new Dialog[1];
+                    holder[0] = JarvisUi.showModal(MainActivity.this, "Approve " + tool + "?", "Dev Agent requests permission", tv, "Approve", v -> {
+                        approved.set(true);
+                        if (holder[0] != null) holder[0].dismiss();
+                        latch.countDown();
+                    }, "Deny");
+                    holder[0].setOnDismissListener(d -> {
+                        if (latch.getCount() > 0) latch.countDown();
+                    });
+                });
+            }
+
+            @Override
+            public void onFinished(String reply, String modelUsed) {
+                runOnUiThread(() -> {
+                    removeThinkingBubble();
+                    if (devStopBtn != null) devStopBtn.setVisibility(View.GONE);
+                    appendLog("J.A.R.V.I.S.", reply + "\n\n[Model: " + modelUsed + "]", "#00F0FF");
+                    speakIfEnabled(reply);
+                    reactorView.setState(ArcReactorView.State.STANDBY);
+                    stateLabel.setText("SYSTEM ONLINE • TAP CORE TO SPEAK");
+                });
+            }
+        });
+    }
+
+    private void appendToolCard(int step, String tool, String summary, String output, boolean ok) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(JarvisUi.cardBg(this, Color.parseColor("#0A111F"), ok ? Color.parseColor("#163832") : Color.parseColor("#3D1A24"), 14));
+        card.setPadding(dp(12), dp(9), dp(12), dp(9));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(8);
+
+        TextView hdr = new TextView(this);
+        hdr.setText((ok ? "✓ " : "✕ ") + "Step " + step + " • " + tool + " — " + summary);
+        hdr.setTextColor(ok ? JarvisUi.EMERALD : JarvisUi.ROSE);
+        hdr.setTextSize(11.5f);
+        hdr.setTypeface(JarvisUi.fontSemiBold(this));
+        card.addView(hdr);
+
+        if (output != null && !output.trim().isEmpty()) {
+            String snippet = output.trim();
+            if (snippet.length() > 360) snippet = snippet.substring(0, 360) + "...";
+            TextView outTv = new TextView(this);
+            outTv.setText(snippet);
+            outTv.setTextColor(JarvisUi.TEXT_SEC);
+            outTv.setTextSize(10.5f);
+            outTv.setTypeface(JarvisUi.fontMono(this));
+            outTv.setPadding(0, dp(4), 0, 0);
+            card.addView(outTv);
+        }
+        chatContainer.addView(card, lp);
+        JarvisUi.animateFadeIn(card);
     }
 
     private void addStarterCards() {

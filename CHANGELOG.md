@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.5.0
+- **Dev Agent & Interactive Root Terminal (`CodingAgent`):**
+  - Added optional 3-mode HUD switcher: **Chat** | **Dev Agent** | **Terminal**.
+  - **Dev Agent:** Multi-step autonomous `Think -> Tool -> Observe` loop (`list_dir`, `read_file`, `write_file`, `edit_file`, `search_code`, `run_shell`, `web_search`) with live tool execution cards, workspace picker, optional confirmation gate, `STOP` button, and model attribution badge.
+  - **Interactive Terminal:** Built-in Root (`su`) / ADB shell console with `JetBrains Mono` output, `cd` directory tracking, and quick command pills.
+  - Added **Dev Agent & Root Terminal** controls in `Settings -> System`.
+
 ## v8.4.0
 - **Flagship UI & UX Redesign (`JarvisUi`):**
   - Integrated custom **Plus Jakarta Sans** and **JetBrains Mono** typography alongside a 12-icon `VectorDrawable` pack.

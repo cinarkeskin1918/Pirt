@@ -302,4 +302,29 @@ public final class JarvisPrefs {
     public static void setAndroDiveMcpEnabled(Context ctx, boolean enabled) {
         prefs(ctx).edit().putBoolean("androdive_mcp", enabled).apply();
     }
+
+    public static boolean isDevAgentEnabled(Context ctx) {
+        return prefs(ctx).getBoolean("dev_agent_enabled", true);
+    }
+
+    public static void setDevAgentEnabled(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean("dev_agent_enabled", enabled).apply();
+    }
+
+    public static String getDevWorkspace(Context ctx) {
+        return prefs(ctx).getString("dev_workspace", "/storage/emulated/0/Download");
+    }
+
+    public static void setDevWorkspace(Context ctx, String path) {
+        String p = (path == null || path.trim().isEmpty()) ? "/storage/emulated/0/Download" : path.trim();
+        prefs(ctx).edit().putString("dev_workspace", p).apply();
+    }
+
+    public static boolean isDevAutoApprove(Context ctx) {
+        return prefs(ctx).getBoolean("dev_auto_approve", false);
+    }
+
+    public static void setDevAutoApprove(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean("dev_auto_approve", enabled).apply();
+    }
 }

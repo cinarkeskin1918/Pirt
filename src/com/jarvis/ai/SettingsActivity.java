@@ -28,10 +28,11 @@ import java.util.List;
 
 public class SettingsActivity extends Activity {
 
-    private EditText apiKeyEt, modelEt, callNameEt, pinEt, phraseEt, customUrlEt;
+    private EditText apiKeyEt, modelEt, callNameEt, pinEt, phraseEt, customUrlEt, devWsEt;
     private JarvisUi.OptionGroup execGroup, engineGroup, pitchGroup, voiceGroup, langGroup, wakeGroup, doubleTapGroup;
     private JarvisUi.ToggleRow fallbackToggle, voiceToggle, orbToggle, shieldToggle;
     private JarvisUi.ToggleRow androVisionToggle, androGateToggle, androHudExclToggle, androMcpToggle;
+    private JarvisUi.ToggleRow devAgentToggle, devAutoApproveToggle;
 
     private TextView adbStatusTv, apiKeyLabelTv, customUrlLabelTv, aiTestStatusTv, activeLocalVoiceTv, keyShowBtn, keyPasteBtn;
     private LinearLayout apiKeyHeaderRow;
@@ -106,7 +107,7 @@ public class SettingsActivity extends Activity {
         topBar.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView verBadge = new TextView(this);
-        verBadge.setText("v8.4.0");
+        verBadge.setText("v8.5.0");
         verBadge.setTextColor(JarvisUi.CYAN);
         verBadge.setTextSize(11f);
         verBadge.setTypeface(JarvisUi.fontMono(this));
@@ -378,6 +379,11 @@ public class SettingsActivity extends Activity {
         LinearLayout.LayoutParams dbLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
         dbLp.topMargin = dp(4);
         cAndroDive.addView(docBtn, dbLp);
+
+        LinearLayout cDev = JarvisUi.sectionCard(this, parent, "DEV AGENT & ROOT TERMINAL (OPTIONAL)", R.drawable.ic_terminal);
+        devAgentToggle = new JarvisUi.ToggleRow(this, cDev, R.drawable.ic_terminal, "Enable Dev Agent & Terminal", "Show Chat | Dev Agent | Terminal switcher on HUD", JarvisPrefs.isDevAgentEnabled(this));
+        devAutoApproveToggle = new JarvisUi.ToggleRow(this, cDev, R.drawable.ic_zap, "Full Auto Root Power", "Skip confirmation prompt before shell/file edits", JarvisPrefs.isDevAutoApprove(this));
+        devWsEt = addField(cDev, "Default Workspace Path", JarvisPrefs.getDevWorkspace(this), false);
     }
 
     private void buildVoiceTab(LinearLayout parent) {
@@ -830,6 +836,9 @@ public class SettingsActivity extends Activity {
         JarvisPrefs.setAndroDiveMcpEnabled(this, androMcpToggle.isChecked());
         if (androMcpToggle.isChecked()) AndroDiveMcpServer.start(this);
         else AndroDiveMcpServer.stop();
+        JarvisPrefs.setDevAgentEnabled(this, devAgentToggle.isChecked());
+        JarvisPrefs.setDevAutoApprove(this, devAutoApproveToggle.isChecked());
+        JarvisPrefs.setDevWorkspace(this, devWsEt.getText().toString());
     }
 
     private void saveAndClose() {

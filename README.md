@@ -52,14 +52,19 @@ Desktop Skydive / DeskDive-style autonomous screen control is now built natively
 - **System Doctor & Bench:** One-tap diagnostic in Settings (`RUN ANDRODIVE DOCTOR & BENCH`) measuring privilege status, permissions, shell pipe latency, capture latency, and UI dump speed in `ms`.
 - **Local MCP Server (`127.0.0.1:8765`):** Optional JSON-RPC 2.0 server exposing `androdive_doctor`, `androdive_capture`, `androdive_tap`, `androdive_swipe`, `androdive_type`, `androdive_key`, and `androdive_stop` for external coding agents.
 
-### 4. Voice & Audio System (English + বাংলা)
+### 4. Dev Agent & Interactive Root Terminal (`CodingAgent.java`)
+Optional 3-mode HUD switcher (**Chat** | **Dev Agent** | **Terminal**), configurable in **Settings → System**:
+- **Autonomous Coding & System Agent:** Executes multi-step `Think → Tool → Observe` loops (`list_dir`, `read_file`, `write_file`, `edit_file`, `search_code`, `run_shell`, `web_search`) with live tool cards, workspace directory picker, optional command approval gate, and model attribution.
+- **Built-In Root / ADB Terminal:** Interactive shell console with `cd` directory tracking, quick command chips (`ls -la`, `pwd`, `id`, `df -h`, `ps`, `git status`), and `JetBrains Mono` output.
+
+### 5. Voice & Audio System (English + বাংলা)
 - **Unlimited Free TTS:** Natural English & Bengali playback with selectable male/original pitch profiles (`0.78x` Deep Male, `0.86x` Crisp Male, `1.0x` Natural).
 - **Gemini Cloud TTS:** Optional studio voices (`Charon`, `Orus`, `Fenrir`, `Puck`, `Kore`).
 - **Google Neural Voice Gallery:** Preview (`▶`) and activate (`USE`) any installed HD/Offline English or Bengali system voice.
 - **Floating Orb & Wake Word:** Draggable system overlay orb (`tap` to listen, `double-tap` for Quick-Command Box / Flashlight / HUD, `long-press` for quick text input) plus configurable wake-word modes.
 - **Voice Unlock:** Wake and unlock the device with a custom passphrase and PIN.
 
-### 5. Live Telemetry, Memory & Encrypted Vault
+### 6. Live Telemetry, Memory & Encrypted Vault
 - Real-time CPU frequency, RAM usage, and battery temperature cards alongside an interactive 6-node **Arc Reactor** visualizer (`ArcReactorView.java`).
 - Persistent long-term memory (`JarvisMemory.java`), web search & live weather (`WebTools.java`), and scheduled reminders (`ReminderReceiver.java`).
 - Secondary AES-256-GCM encrypted DEX vault (`VaultLoader.java` + `InMemoryDexClassLoader`).
@@ -91,6 +96,7 @@ JarvisAI/
 │   ├── JarvisPrefs.java            # SharedPreferences wrapper
 │   ├── ReminderReceiver.java       # AlarmManager reminder receiver
 │   ├── ArcReactorView.java         # Custom Canvas Arc Reactor visualizer
+│   ├── CodingAgent.java            # Autonomous coding & root system agent loop
 │   └── VaultLoader.java            # In-memory AES-GCM DEX loader
 ├── vault_src/                      # Secondary DEX source (compiled & encrypted at build time)
 └── tools/                          # Build-time AES-256-GCM vault encryptor
