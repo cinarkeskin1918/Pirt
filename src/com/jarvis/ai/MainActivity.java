@@ -49,6 +49,11 @@ public class MainActivity extends Activity {
     private ScrollView terminalScroll;
     private int activeMode = 0; // 0=Chat, 1=Dev Agent, 2=Terminal
     private String termCwd = "/storage/emulated/0/Download";
+    private String currentSessionId = ChatSessionStore.createSessionId();
+    private String pendingImageB64 = null;
+    private LinearLayout attachPreviewBar;
+    private TextView attachPreviewLabel;
+    private static final int REQ_PICK_IMAGE = 201;
     private TextView cpuCard, ramCard, batCard;
     private LinearLayout chatContainer;
     private ScrollView logScroll;
@@ -133,9 +138,15 @@ public class MainActivity extends Activity {
 
     private void buildCyberpunkHud() {
         JarvisUi.initFonts(this);
+        JarvisSfx.init(this);
+        android.widget.FrameLayout stage = new android.widget.FrameLayout(this);
+        stage.setBackgroundColor(JarvisUi.VOID);
+        stage.addView(new CyberGridView(this), new android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(JarvisUi.VOID);
+        root.setBackgroundColor(Color.TRANSPARENT);
         int pad = dp(16);
         root.setPadding(pad, dp(10), pad, pad);
 
@@ -143,6 +154,24 @@ public class MainActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
+
+        android.widget.FrameLayout menuBtn = new android.widget.FrameLayout(this);
+        menuBtn.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 12), 12));
+        menuBtn.setClickable(true);
+        menuBtn.setFocusable(true);
+        android.widget.ImageView menuIv = new android.widget.ImageView(this);
+        menuIv.setImageResource(R.drawable.ic_menu);
+        menuIv.setColorFilter(JarvisUi.TEXT_PRI);
+        int mp0 = dp(9);
+        menuIv.setPadding(mp0, mp0, mp0, mp0);
+        menuBtn.addView(menuIv, new android.widget.FrameLayout.LayoutParams(dp(38), dp(38)));
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(dp(38), dp(38));
+        mLp.rightMargin = dp(10);
+        menuBtn.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            showHistoryDrawer();
+        });
+        header.addView(menuBtn, mLp);
 
         LinearLayout titleCol = new LinearLayout(this);
         titleCol.setOrientation(LinearLayout.VERTICAL);
@@ -423,14 +452,58 @@ public class MainActivity extends Activity {
         logScroll.addView(chatContainer, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         root.addView(logScroll, logLp);
 
+        // Attachment preview pill (hidden unless an image/screenshot is attached)
+        attachPreviewBar = new LinearLayout(this);
+        attachPreviewBar.setOrientation(LinearLayout.HORIZONTAL);
+        attachPreviewBar.setGravity(Gravity.CENTER_VERTICAL);
+        attachPreviewBar.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE_ACTIVE, JarvisUi.SKY, 12));
+        attachPreviewBar.setPadding(dp(12), dp(6), dp(10), dp(6));
+        attachPreviewBar.setVisibility(View.GONE);
+        LinearLayout.LayoutParams apLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        apLp.topMargin = dp(6);
+
+        attachPreviewLabel = new TextView(this);
+        attachPreviewLabel.setText("Image attached");
+        attachPreviewLabel.setTextColor(JarvisUi.CYAN);
+        attachPreviewLabel.setTextSize(11.5f);
+        attachPreviewLabel.setTypeface(JarvisUi.fontSemiBold(this));
+        attachPreviewBar.addView(attachPreviewLabel);
+
+        TextView rmAttach = new TextView(this);
+        rmAttach.setText("  ✕");
+        rmAttach.setTextColor(JarvisUi.ROSE);
+        rmAttach.setTextSize(12f);
+        rmAttach.setTypeface(JarvisUi.fontBold(this));
+        rmAttach.setOnClickListener(v -> clearAttachment());
+        attachPreviewBar.addView(rmAttach);
+        root.addView(attachPreviewBar, apLp);
+
         // Floating Glass Pill Composer
         LinearLayout inputBar = new LinearLayout(this);
         inputBar.setOrientation(LinearLayout.HORIZONTAL);
         inputBar.setGravity(Gravity.CENTER_VERTICAL);
         inputBar.setBackground(JarvisUi.cardBg(this, JarvisUi.SURFACE, Color.parseColor("#22304C"), 28));
-        inputBar.setPadding(dp(18), dp(6), dp(6), dp(6));
+        inputBar.setPadding(dp(8), dp(6), dp(6), dp(6));
         LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         barLp.topMargin = dp(8);
+
+        android.widget.FrameLayout attachBtn = new android.widget.FrameLayout(this);
+        attachBtn.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, JarvisUi.SURFACE_ALT, JarvisUi.HAIRLINE, 18), 18));
+        attachBtn.setClickable(true);
+        attachBtn.setFocusable(true);
+        android.widget.ImageView attIv = new android.widget.ImageView(this);
+        attIv.setImageResource(R.drawable.ic_plus);
+        attIv.setColorFilter(JarvisUi.SKY);
+        int ap0 = dp(8);
+        attIv.setPadding(ap0, ap0, ap0, ap0);
+        attachBtn.addView(attIv, new android.widget.FrameLayout.LayoutParams(dp(36), dp(36)));
+        LinearLayout.LayoutParams atLp = new LinearLayout.LayoutParams(dp(36), dp(36));
+        atLp.rightMargin = dp(8);
+        attachBtn.setOnClickListener(v -> {
+            JarvisUi.haptic(v);
+            showAttachPickerDialog();
+        });
+        inputBar.addView(attachBtn, atLp);
 
         inputBox = new EditText(this);
         inputBox.setHint("Message J.A.R.V.I.S...");
@@ -492,12 +565,14 @@ public class MainActivity extends Activity {
         inputBar.addView(sendBtn, new LinearLayout.LayoutParams(dp(40), dp(40)));
 
         root.addView(inputBar, barLp);
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
+        stage.addView(root, new android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        stage.setOnApplyWindowInsetsListener((v, insets) -> {
             android.graphics.Insets sys = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.ime());
-            v.setPadding(pad + sys.left, dp(10) + sys.top, pad + sys.right, pad + sys.bottom);
+            root.setPadding(pad + sys.left, dp(10) + sys.top, pad + sys.right, pad + sys.bottom);
             return insets;
         });
-        setContentView(root);
+        setContentView(stage);
     }
 
     private View makeVertDivider() {
@@ -564,17 +639,21 @@ public class MainActivity extends Activity {
             return;
         }
         removeStarterCards();
-        appendLog("YOU", text, "#38BDF8");
+        JarvisSfx.playSend(this);
+        final String attachedImg = pendingImageB64;
+        clearAttachment();
+        appendLog("YOU", (attachedImg != null ? "[Image Attached] " : "") + text, "#38BDF8");
         showThinkingBubble();
         reactorView.setState(ArcReactorView.State.THINKING);
         reactorView.setActiveNode("NEURAL");
         stateLabel.setText("PROCESSING • NEURAL CORE");
 
         new Thread(() -> {
-            String offline = RootShell.tryOfflineCommand(this, text);
+            String offline = attachedImg == null ? RootShell.tryOfflineCommand(this, text) : null;
             if (offline != null) {
                 runOnUiThread(() -> {
                     removeThinkingBubble();
+                    JarvisSfx.playDone(this);
                     appendLog("J.A.R.V.I.S.", offline, "#00F0FF");
                     speakIfEnabled(offline);
                     reactorView.setState(ArcReactorView.State.STANDBY);
@@ -583,7 +662,7 @@ public class MainActivity extends Activity {
                 return;
             }
 
-            GeminiBrain.BrainResponse resp = GeminiBrain.ask(this, text);
+            GeminiBrain.BrainResponse resp = GeminiBrain.ask(this, text, attachedImg);
             if (resp.isAgentMode) {
                 String goal = (resp.agentGoal != null && !resp.agentGoal.isEmpty()) ? resp.agentGoal : text;
                 runOnUiThread(() -> {
@@ -852,6 +931,7 @@ public class MainActivity extends Activity {
             return;
         }
         stopInAppListening();
+        JarvisSfx.playWake(this);
         inAppListening = true;
         reactorView.setState(ArcReactorView.State.LISTENING);
         reactorView.setActiveNode("VOICE");
@@ -925,6 +1005,13 @@ public class MainActivity extends Activity {
     }
 
     private void appendLog(String tag, String msg, String hexColor) {
+        appendLog(tag, msg, hexColor, true);
+    }
+
+    private void appendLog(String tag, String msg, String hexColor, boolean persist) {
+        if (persist && !"All systems initialized and ready".regionMatches(0, msg, 0, Math.min(28, msg.length()))) {
+            ChatSessionStore.appendMessage(this, currentSessionId, tag, msg, hexColor);
+        }
         String time = new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
         boolean isUser = "YOU".equals(tag);
         boolean isCode = "ROOT $".equals(tag) || "OUTPUT".equals(tag);
@@ -962,17 +1049,24 @@ public class MainActivity extends Activity {
         head.setTypeface(JarvisUi.fontMono(this));
         bubble.addView(head);
 
-        TextView body = new TextView(this);
-        body.setText(msg);
-        body.setTextColor(isCode ? Color.parseColor("#A7F3D0") : JarvisUi.TEXT_PRI);
-        body.setTextSize(isCode ? 11.5f : 13.5f);
-        body.setTypeface(isCode ? JarvisUi.fontMono(this) : JarvisUi.fontMedium(this));
-        body.setLineSpacing(3f, 1.18f);
-        body.setTextIsSelectable(true);
-        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        bLp.topMargin = dp(3);
-        bubble.addView(body, bLp);
+        if ("J.A.R.V.I.S.".equals(tag) && (msg.contains("```") || msg.contains("**") || msg.contains("##") || msg.contains("\n- "))) {
+            MarkdownRenderer.render(this, bubble, msg, cmd -> {
+                switchMainMode(2);
+                runTerminalCommand(cmd);
+            });
+        } else {
+            TextView body = new TextView(this);
+            body.setText(msg);
+            body.setTextColor(isCode ? Color.parseColor("#A7F3D0") : JarvisUi.TEXT_PRI);
+            body.setTextSize(isCode ? 11.5f : 13.5f);
+            body.setTypeface(isCode ? JarvisUi.fontMono(this) : JarvisUi.fontMedium(this));
+            body.setLineSpacing(3f, 1.18f);
+            body.setTextIsSelectable(true);
+            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            bLp.topMargin = dp(3);
+            bubble.addView(body, bLp);
+        }
 
         LinearLayout.LayoutParams bubLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -1377,6 +1471,170 @@ public class MainActivity extends Activity {
         });
 
         holder[0] = JarvisUi.showModal(this, "Switch Neural Engine", "Tap any provider to activate immediately", sv, null, null, "Close");
+    }
+
+    private void showHistoryDrawer() {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        final Dialog[] holder = new Dialog[1];
+        LinearLayout newBtn = JarvisUi.actionButton(this, R.drawable.ic_plus, "New Conversation", JarvisUi.BTN_PRIMARY, v -> {
+            if (holder[0] != null) holder[0].dismiss();
+            startNewChat();
+        });
+        LinearLayout.LayoutParams nbLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(42));
+        nbLp.bottomMargin = dp(12);
+        content.addView(newBtn, nbLp);
+
+        ScrollView sv = new ScrollView(this);
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        sv.addView(list);
+
+        List<ChatSessionStore.SessionSummary> sessions = ChatSessionStore.listSessions(this);
+        if (sessions.isEmpty()) {
+            TextView empty = new TextView(this);
+            empty.setText("No saved conversations yet.");
+            empty.setTextColor(JarvisUi.TEXT_SEC);
+            empty.setTextSize(12.5f);
+            empty.setTypeface(JarvisUi.fontMedium(this));
+            empty.setPadding(dp(4), dp(8), dp(4), dp(8));
+            list.addView(empty);
+        } else {
+            for (ChatSessionStore.SessionSummary s : sessions) {
+                LinearLayout row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                boolean active = s.id.equals(currentSessionId);
+                row.setBackground(JarvisUi.ripple(this, JarvisUi.cardBg(this, active ? JarvisUi.SURFACE_ACTIVE : JarvisUi.SURFACE_ALT, active ? JarvisUi.SKY : JarvisUi.HAIRLINE, 12), 12));
+                row.setPadding(dp(12), dp(10), dp(8), dp(10));
+                LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                rLp.bottomMargin = dp(8);
+
+                TextView tTv = new TextView(this);
+                tTv.setText(s.title);
+                tTv.setTextColor(JarvisUi.TEXT_PRI);
+                tTv.setTextSize(13f);
+                tTv.setTypeface(JarvisUi.fontSemiBold(this));
+                tTv.setSingleLine(true);
+                row.addView(tTv, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+                android.widget.ImageView delIv = new android.widget.ImageView(this);
+                delIv.setImageResource(R.drawable.ic_trash);
+                delIv.setColorFilter(JarvisUi.ROSE);
+                int p = dp(6);
+                delIv.setPadding(p, p, p, p);
+                delIv.setOnClickListener(v -> {
+                    JarvisUi.haptic(v);
+                    ChatSessionStore.deleteSession(this, s.id);
+                    if (holder[0] != null) holder[0].dismiss();
+                    showHistoryDrawer();
+                });
+                row.addView(delIv, new LinearLayout.LayoutParams(dp(30), dp(30)));
+
+                row.setOnClickListener(v -> {
+                    JarvisUi.haptic(v);
+                    if (holder[0] != null) holder[0].dismiss();
+                    loadChatSession(s.id);
+                });
+                list.addView(row, rLp);
+            }
+        }
+        content.addView(sv, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(300)));
+        holder[0] = JarvisUi.showModal(this, "Chat History", "Switch or start a new session", content, null, null, "Close");
+    }
+
+    private void startNewChat() {
+        currentSessionId = ChatSessionStore.createSessionId();
+        GeminiBrain.clearHistory();
+        chatContainer.removeAllViews();
+        appendLog("J.A.R.V.I.S.", "All systems initialized and ready, " + JarvisPrefs.getCallName(this) + ".", "#00F0FF", false);
+        addStarterCards();
+    }
+
+    private void loadChatSession(String sessionId) {
+        currentSessionId = sessionId;
+        GeminiBrain.clearHistory();
+        chatContainer.removeAllViews();
+        removeStarterCards();
+        List<ChatSessionStore.ChatMsg> msgs = ChatSessionStore.loadMessages(this, sessionId);
+        if (msgs.isEmpty()) {
+            startNewChat();
+            return;
+        }
+        for (ChatSessionStore.ChatMsg m : msgs) {
+            appendLog(m.tag, m.text, m.hexColor, false);
+        }
+    }
+
+    private void showAttachPickerDialog() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+
+        final Dialog[] holder = new Dialog[1];
+        LinearLayout galBtn = JarvisUi.actionButton(this, R.drawable.ic_image, "Pick Image from Gallery", JarvisUi.BTN_TONAL, v -> {
+            if (holder[0] != null) holder[0].dismiss();
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+            pick.setType("image/*");
+            startActivityForResult(Intent.createChooser(pick, "Select Image"), REQ_PICK_IMAGE);
+        });
+        LinearLayout.LayoutParams gLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(46));
+        gLp.bottomMargin = dp(10);
+        box.addView(galBtn, gLp);
+
+        LinearLayout snapBtn = JarvisUi.actionButton(this, R.drawable.ic_zap, "Capture Live Screen Snap", JarvisUi.BTN_PRIMARY, v -> {
+            if (holder[0] != null) holder[0].dismiss();
+            Toast.makeText(this, "Capturing screen...", Toast.LENGTH_SHORT).show();
+            new Thread(() -> {
+                String b64 = ScreenVision.captureScreenshotBase64(this);
+                runOnUiThread(() -> {
+                    if (b64 != null && !b64.isEmpty()) {
+                        pendingImageB64 = b64;
+                        attachPreviewLabel.setText("Live Screen Snap attached");
+                        attachPreviewBar.setVisibility(View.VISIBLE);
+                    } else {
+                        Toast.makeText(this, "Screen capture unavailable", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }).start();
+        });
+        box.addView(snapBtn, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(46)));
+
+        holder[0] = JarvisUi.showModal(this, "Attach Visual Context", "Send an image or screenshot to Vision AI", box, null, null, "Cancel");
+    }
+
+    private void clearAttachment() {
+        pendingImageB64 = null;
+        if (attachPreviewBar != null) attachPreviewBar.setVisibility(View.GONE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_IMAGE && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            final android.net.Uri uri = data.getData();
+            new Thread(() -> {
+                try (java.io.InputStream is = getContentResolver().openInputStream(uri)) {
+                    android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(is);
+                    if (bmp != null) {
+                        int maxDim = 960;
+                        int w = bmp.getWidth(), h = bmp.getHeight();
+                        if (w > maxDim || h > maxDim) {
+                            float scale = Math.min((float) maxDim / w, (float) maxDim / h);
+                            bmp = android.graphics.Bitmap.createScaledBitmap(bmp, Math.round(w * scale), Math.round(h * scale), true);
+                        }
+                        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, bos);
+                        String b64 = android.util.Base64.encodeToString(bos.toByteArray(), android.util.Base64.NO_WRAP);
+                        runOnUiThread(() -> {
+                            pendingImageB64 = b64;
+                            attachPreviewLabel.setText("Gallery Image attached");
+                            attachPreviewBar.setVisibility(View.VISIBLE);
+                        });
+                    }
+                } catch (Throwable ignored) {}
+            }).start();
+        }
     }
 
     @Override

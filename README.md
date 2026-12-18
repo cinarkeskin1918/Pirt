@@ -1,6 +1,6 @@
 # J.A.R.V.I.S. AI for Android
 
-An Iron Man-inspired AI assistant built natively in pure Java for Android (API 26–35). Designed to work on both **rooted** (`su`) and **non-rooted** devices (via an in-app Wireless ADB shell bridge), featuring the **AndroDive** autonomous screen-control engine, multi-provider LLM routing, bilingual English + Bengali voice synthesis, and a lightweight 149 KB APK footprint.
+An Iron Man-inspired AI assistant built natively in pure Java for Android (API 26–35). Designed to work on both **rooted** (`su`) and **non-rooted** devices (via an in-app Wireless ADB shell bridge), featuring an animated **Cyber-Grid HUD & Mini Arc Reactor Orb**, **AndroDive** autonomous screen control, **Dev Agent & Root Terminal**, rich **Markdown/Code rendering**, **Vision attachments**, multi-session chat history, and bilingual English + Bengali voice synthesis.
 
 > **Note:** No API keys are bundled in this repository. You can use the built-in **Free Unlimited AI** mode immediately without any key, or plug in your own keys for Gemini, ChatGPT, Claude, Grok, DeepSeek, Qwen, Groq, or OpenRouter inside **Settings**.
 
@@ -64,7 +64,14 @@ Optional 3-mode HUD switcher (**Chat** | **Dev Agent** | **Terminal**), configur
 - **Floating Orb & Wake Word:** Draggable system overlay orb (`tap` to listen, `double-tap` for Quick-Command Box / Flashlight / HUD, `long-press` for quick text input) plus configurable wake-word modes.
 - **Voice Unlock:** Wake and unlock the device with a custom passphrase and PIN.
 
-### 6. Live Telemetry, Memory & Encrypted Vault
+### 6. Flagship HUD, History, Vision & Sci-Fi Audio
+- **Animated Cyber-Grid & Mini Arc Reactor Orb:** Live animated neural grid backdrop (`CyberGridView.java`) and a rotating glowing Mini Arc Reactor floating overlay (`MiniReactorOrbView`).
+- **Multi-Session Chat History (`☰`):** Persistent conversations (`ChatSessionStore.java`) with `New Conversation`, session switching, and deletion.
+- **Vision Attachments (`+`):** Attach images from Gallery or capture a live screen snap directly in Chat for multimodal Vision AI analysis.
+- **Rich Markdown & Code Cards:** Native `MarkdownRenderer.java` with headings, bold, inline code, and dark code blocks featuring one-tap `Copy` and `Run ▶` shell execution.
+- **Sci-Fi HUD SFX:** Synthesized wake, send, completion, and alert chimes (`JarvisSfx.java`) toggleable in Settings.
+
+### 7. Live Telemetry, Memory & Encrypted Vault
 - Real-time CPU frequency, RAM usage, and battery temperature cards alongside an interactive 6-node **Arc Reactor** visualizer (`ArcReactorView.java`).
 - Persistent long-term memory (`JarvisMemory.java`), web search & live weather (`WebTools.java`), and scheduled reminders (`ReminderReceiver.java`).
 - Secondary AES-256-GCM encrypted DEX vault (`VaultLoader.java` + `InMemoryDexClassLoader`).
@@ -96,7 +103,11 @@ JarvisAI/
 │   ├── JarvisPrefs.java            # SharedPreferences wrapper
 │   ├── ReminderReceiver.java       # AlarmManager reminder receiver
 │   ├── ArcReactorView.java         # Custom Canvas Arc Reactor visualizer
+│   ├── ChatSessionStore.java       # Multi-session chat history persistence
 │   ├── CodingAgent.java            # Autonomous coding & root system agent loop
+│   ├── CyberGridView.java          # Animated neural grid & particle backdrop
+│   ├── JarvisSfx.java              # Sci-fi HUD sound effects engine
+│   ├── MarkdownRenderer.java       # Native Markdown & code card renderer
 │   └── VaultLoader.java            # In-memory AES-GCM DEX loader
 ├── vault_src/                      # Secondary DEX source (compiled & encrypted at build time)
 └── tools/                          # Build-time AES-256-GCM vault encryptor

@@ -327,4 +327,12 @@ public final class JarvisPrefs {
     public static void setDevAutoApprove(Context ctx, boolean enabled) {
         prefs(ctx).edit().putBoolean("dev_auto_approve", enabled).apply();
     }
+
+    public static boolean isSfxEnabled(Context ctx) {
+        return prefs(ctx).getBoolean("sfx_enabled", true);
+    }
+
+    public static void setSfxEnabled(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean("sfx_enabled", enabled).apply();
+    }
 }

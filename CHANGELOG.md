@@ -1,5 +1,14 @@
 # Changelog
 
+## v9.0.0
+- **Flagship Visuals, Audio & Multimodal Chat:**
+  - Added animated **CyberGridView** neural grid & ambient particle backdrop in `MainActivity`.
+  - Upgraded the floating overlay to a live rotating **Mini Arc Reactor Orb** (`MiniReactorOrbView`) with state-reactive accent colors.
+  - Added synthesized sci-fi HUD sound effects (`JarvisSfx` + `assets/sfx/*.wav`) with a Settings toggle.
+  - Added native **Markdown & Code Block Renderer** (`MarkdownRenderer`) supporting headings, bold, inline code, and syntax-tinted code cards with `Copy` and `Run ▶` actions.
+  - Added **Multi-Session Chat History** (`ChatSessionStore` + `☰` drawer) and **Vision Attachment** (`+` Gallery image or Live Screen Snap).
+  - Generated a new 512×512 glowing Arc Reactor app icon.
+
 ## v8.5.0
 - **Dev Agent & Interactive Root Terminal (`CodingAgent`):**
   - Added optional 3-mode HUD switcher: **Chat** | **Dev Agent** | **Terminal**.

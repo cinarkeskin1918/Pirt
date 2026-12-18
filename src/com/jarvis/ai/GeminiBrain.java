@@ -86,6 +86,21 @@ public final class GeminiBrain {
     }
 
     public static BrainResponse ask(Context ctx, String userMessage) {
+        return ask(ctx, userMessage, null);
+    }
+
+    public static BrainResponse ask(Context ctx, String userMessage, String imageB64) {
+        if (imageB64 != null && !imageB64.isEmpty()) {
+            try {
+                RootShell.Telemetry tel = RootShell.getTelemetry(ctx);
+                String prompt = "[Telemetry: Bat=" + tel.batteryPct + "%, RAM=" + tel.ramUsedMb + "/" + tel.ramTotalMb + "MB]\n"
+                    + "User attached an image/screenshot and asks: " + userMessage;
+                JSONObject obj = AndroDiveEngine.queryVisionAction(ctx, SYSTEM_PROMPT, prompt, imageB64);
+                if (obj != null) {
+                    return parseAndRunTool(ctx, obj.toString());
+                }
+            } catch (Throwable ignored) {}
+        }
         String provider = JarvisPrefs.getAiProvider(ctx);
         String apiKey = JarvisPrefs.getProviderApiKey(ctx, provider);
         String model = JarvisPrefs.getProviderModel(ctx, provider);

@@ -8,9 +8,10 @@ BUILD="$PROJ/build"
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD/res_flat" "$BUILD/gen" "$BUILD/classes" "$BUILD/dex" \
-         "$BUILD/vault_classes" "$BUILD/vault_dex" "$BUILD/tools_classes" "$BUILD/assets/fonts"
+         "$BUILD/vault_classes" "$BUILD/vault_dex" "$BUILD/tools_classes" "$BUILD/assets/fonts" "$BUILD/assets/sfx"
 
 cp "$PROJ/tools/fonts/"*.ttf "$BUILD/assets/fonts/" 2>/dev/null || true
+cp "$PROJ/tools/sfx/"*.wav "$BUILD/assets/sfx/" 2>/dev/null || true
 
 # 0. Build & encrypt secondary Vault DEX + photo into assets/neural_cache.bin
 javac --release 17 -cp "$SDK" -d "$BUILD/vault_classes" \

@@ -59,12 +59,12 @@ public class JarvisService extends Service {
     private boolean awaitingCommandAfterWake = false;
 
     private WindowManager windowManager;
-    private TextView orbView;
     private TextView statusPillView;
     private View quickBoxView;
     private TextView quickBoxOutput;
     private View agentBannerView;
     private TextView agentBannerText;
+    private MiniReactorOrbView orbView;
     private final Runnable hidePillRunnable = this::hideStatusPill;
 
     @Override
@@ -72,6 +72,7 @@ public class JarvisService extends Service {
         super.onCreate();
         RootShell.init(this);
         JarvisUi.initFonts(this);
+        JarvisSfx.init(this);
         powerManager = (PowerManager) getSystemService(POWER_SERVICE);
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         createNotificationChannel();
@@ -517,12 +518,7 @@ public class JarvisService extends Service {
     private void setOrbColor(String hex) {
         mainHandler.post(() -> {
             if (orbView == null) return;
-            orbView.setTextColor(Color.parseColor(hex));
-            GradientDrawable gd = new GradientDrawable();
-            gd.setShape(GradientDrawable.OVAL);
-            gd.setColor(Color.parseColor("#DD050814"));
-            gd.setStroke(dp(2), Color.parseColor(hex));
-            orbView.setBackground(gd);
+            orbView.setAccent(Color.parseColor(hex));
         });
     }
 
@@ -778,20 +774,9 @@ public class JarvisService extends Service {
         if (orbView != null || windowManager == null) return;
         if (!android.provider.Settings.canDrawOverlays(this)) return;
 
-        TextView orb = new TextView(this);
-        orb.setText("J");
-        orb.setTextColor(Color.parseColor("#00F0FF"));
-        orb.setTextSize(18f);
-        orb.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
-        orb.setGravity(Gravity.CENTER);
+        MiniReactorOrbView orb = new MiniReactorOrbView(this);
 
-        GradientDrawable gd = new GradientDrawable();
-        gd.setShape(GradientDrawable.OVAL);
-        gd.setColor(Color.parseColor("#DD050814"));
-        gd.setStroke(dp(2), Color.parseColor("#00F0FF"));
-        orb.setBackground(gd);
-
-        int size = dp(54);
+        int size = dp(56);
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
             size, size,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -982,6 +967,55 @@ public class JarvisService extends Service {
         AndroDiveEngine.closePersistent();
         if (tts != null) tts.shutdown();
         super.onDestroy();
+    }
+
+    private static final class MiniReactorOrbView extends View {
+        private int accent = Color.parseColor("#00E5FF");
+        private float angle = 0f;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF oval = new android.graphics.RectF();
+
+        MiniReactorOrbView(android.content.Context ctx) {
+            super(ctx);
+        }
+
+        void setAccent(int color) {
+            this.accent = color;
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            super.onDraw(c);
+            float cx = getWidth() / 2f, cy = getHeight() / 2f;
+            float r = Math.min(cx, cy) - 4f;
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(Color.parseColor("#E6060B18"));
+            c.drawCircle(cx, cy, r, p);
+
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            p.setStrokeWidth(4.5f);
+            p.setColor(accent);
+            oval.set(cx - r + 4, cy - r + 4, cx + r - 4, cy + r - 4);
+            c.drawArc(oval, angle, 110, false, p);
+            c.drawArc(oval, angle + 180, 110, false, p);
+
+            p.setStrokeWidth(3f);
+            p.setColor(Color.parseColor("#8838BDF8"));
+            oval.set(cx - r * 0.62f, cy - r * 0.62f, cx + r * 0.62f, cy + r * 0.62f);
+            c.drawArc(oval, -angle * 1.4f, 140, false, p);
+            c.drawArc(oval, -angle * 1.4f + 200, 90, false, p);
+
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(accent);
+            c.drawCircle(cx, cy, r * 0.24f, p);
+            p.setColor(Color.WHITE);
+            c.drawCircle(cx, cy, r * 0.11f, p);
+
+            angle = (angle + 2.5f) % 360f;
+            postInvalidateDelayed(32);
+        }
     }
 
     @Override

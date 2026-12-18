@@ -32,7 +32,7 @@ public class SettingsActivity extends Activity {
     private JarvisUi.OptionGroup execGroup, engineGroup, pitchGroup, voiceGroup, langGroup, wakeGroup, doubleTapGroup;
     private JarvisUi.ToggleRow fallbackToggle, voiceToggle, orbToggle, shieldToggle;
     private JarvisUi.ToggleRow androVisionToggle, androGateToggle, androHudExclToggle, androMcpToggle;
-    private JarvisUi.ToggleRow devAgentToggle, devAutoApproveToggle;
+    private JarvisUi.ToggleRow devAgentToggle, devAutoApproveToggle, sfxToggle;
 
     private TextView adbStatusTv, apiKeyLabelTv, customUrlLabelTv, aiTestStatusTv, activeLocalVoiceTv, keyShowBtn, keyPasteBtn;
     private LinearLayout apiKeyHeaderRow;
@@ -107,7 +107,7 @@ public class SettingsActivity extends Activity {
         topBar.addView(titleCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView verBadge = new TextView(this);
-        verBadge.setText("v8.5.0");
+        verBadge.setText("v9.0.0");
         verBadge.setTextColor(JarvisUi.CYAN);
         verBadge.setTextSize(11f);
         verBadge.setTypeface(JarvisUi.fontMono(this));
@@ -431,6 +431,7 @@ public class SettingsActivity extends Activity {
         langGroup.setSelectedKey(JarvisPrefs.getVoiceLang(this));
 
         voiceToggle = new JarvisUi.ToggleRow(this, cCloud, R.drawable.ic_volume, "Spoken Replies (TTS)", "Read J.A.R.V.I.S. responses aloud", JarvisPrefs.isVoiceReplyEnabled(this));
+        sfxToggle = new JarvisUi.ToggleRow(this, cCloud, R.drawable.ic_zap, "HUD Sound Effects", "Subtle sci-fi chimes on wake, send & completion", JarvisPrefs.isSfxEnabled(this));
 
         LinearLayout testVoiceBtn = JarvisUi.actionButton(this, R.drawable.ic_volume, "Test Active Voice", JarvisUi.BTN_TONAL, v -> {
             JarvisPrefs.setTtsVoice(this, voiceGroup.getSelectedKey());
@@ -839,6 +840,7 @@ public class SettingsActivity extends Activity {
         JarvisPrefs.setDevAgentEnabled(this, devAgentToggle.isChecked());
         JarvisPrefs.setDevAutoApprove(this, devAutoApproveToggle.isChecked());
         JarvisPrefs.setDevWorkspace(this, devWsEt.getText().toString());
+        JarvisPrefs.setSfxEnabled(this, sfxToggle.isChecked());
     }
 
     private void saveAndClose() {
