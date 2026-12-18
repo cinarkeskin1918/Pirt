@@ -10,7 +10,7 @@ An Iron Man-inspired AI assistant built natively in pure Java for Android (API 2
 
 | Main HUD & Arc Reactor | AI Neural Core & Providers | Voice & Neural Gallery |
 | :---: | :---: | :---: |
-| ![Main HUD](docs/screenshots/01-hud.jpg) | ![AI Neural Core](docs/screenshots/02-neural-core.jpg) | ![Voice Engine](docs/screenshots/03-voice-engine.jpg) |
+| ![Main HUD](docs/screenshots/01-hud-v9.jpg) | ![AI Neural Core](docs/screenshots/02-neural-core.jpg) | ![Voice Engine](docs/screenshots/03-voice-engine.jpg) |
 
 | Cloud Voice & Wake Word | Floating Orb, Voice Unlock & Maintenance | AndroDive Engine & Doctor |
 | :---: | :---: | :---: |
