@@ -1,0 +1,38 @@
+name: Pirt APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: SDK kur
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: APK pisir
+        run: |
+          set -e
+          export PROJ=$PWD
+          export BUILD=$PWD/build_out
+          export SDK=$ANDROID_HOME/platforms/android-34/android.jar
+          export PATH=$ANDROID_HOME/build-tools/34.0.0:$PATH
+          mkdir -p $BUILD/res_flat $BUILD/gen $BUILD/classes $BUILD/dex $BUILD/assets
+          keytool -genkeypair -keystore $BUILD/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Pirt"
+          aapt2 compile --dir $PROJ/res -o $BUILD/res_flat
+          aapt2 link -I $SDK -A $BUILD/assets --manifest $PROJ/AndroidManifest.xml --java $BUILD/gen -o $BUILD/unsigned.apk $BUILD/res_flat/*.flat
+          javac --release 17 -encoding UTF-8 -cp $SDK -d $BUILD/classes $BUILD/gen/com/jarvis/ai/R.java $PROJ/src/com/jarvis/ai/*.java
+          d8 --min-api 26 --lib $SDK --output $BUILD/dex $(find $BUILD/classes -name "*.class")
+          cd $BUILD/dex && zip -j $BUILD/unsigned.apk classes.dex && cd $PROJ
+          zipalign -f -p 4 $BUILD/unsigned.apk $BUILD/aligned.apk
+          apksigner sign --ks $BUILD/debug.keystore --ks-pass pass:android --key-pass pass:android --out $BUILD/Pirt.apk $BUILD/aligned.apk
+          ls -lh $BUILD/Pirt.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pirt-APK
+          path: build_out/Pirt.apk
