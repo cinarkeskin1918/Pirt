@@ -12,9 +12,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: SDK kur
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      run: yes | sdkmanager --licenses; sdkmanager "platforms;android-34" "build-tools;34.0.0"
       - name: APK pisir
         run: |
           set -e
