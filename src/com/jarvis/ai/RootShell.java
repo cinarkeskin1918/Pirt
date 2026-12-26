@@ -255,7 +255,8 @@ public final class RootShell {
         if (lower.equals("lock phone") || lower.contains("lock my phone") || lower.contains("screen off")) {
             exec("input keyevent 26", 3000);
             return "Screen locked, Sir.";
-        }
+        }        String pirt = PirtCommands.tryCommand(ctx, rawText);
+        if (pirt != null) return pirt;
         return null;
     }
 
