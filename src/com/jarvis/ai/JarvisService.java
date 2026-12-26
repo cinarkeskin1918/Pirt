@@ -316,7 +316,7 @@ public class JarvisService extends Service {
     }
 
     private String extractAfterWakeWord(String lower) {
-        String[] wakes = {"jarvis", "jervis", "hey jarvis", "ok jarvis"};
+                String[] wakes = {"pırtım", "pirtim", "hey pırt", "pırt", "pirt", "jarvis"};
         for (String w : wakes) {
             int idx = lower.indexOf(w);
             if (idx >= 0) {
