@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
         titleCol.setOrientation(LinearLayout.VERTICAL);
 
         TextView title = new TextView(this);
-        title.setText("J.A.R.V.I.S.");
+        title.setText("PIRT");
         title.setTextColor(JarvisUi.TEXT_PRI);
         title.setTextSize(20f);
         title.setTypeface(JarvisUi.fontBold(this));
@@ -185,7 +185,7 @@ public class MainActivity extends Activity {
         titleCol.addView(title);
 
         subTitleTv = new TextView(this);
-        subTitleTv.setText("NEURAL CORE • " + JarvisPrefs.getProviderLabel(JarvisPrefs.getAiProvider(this)) + " ▾");
+        subTitleTv.setText("KİŞİSEL ASİSTAN • İZMİR • " " + JarvisPrefs.getProviderLabel(JarvisPrefs.getAiProvider(this)) + " ▾");
         subTitleTv.setTextColor(JarvisUi.SKY);
         subTitleTv.setTextSize(10f);
         subTitleTv.setTypeface(JarvisUi.fontMono(this));
