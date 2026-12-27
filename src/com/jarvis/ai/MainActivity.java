@@ -267,9 +267,8 @@ public class MainActivity extends Activity {
         arcLp.topMargin = dp(4);
         arcWrapView = arcWrap;
         root.addView(arcWrap, arcLp);
-
-        stateLabel = new TextView(this);
-        stateLabel.setText("SYSTEM ONLINE • TAP CORE TO SPEAK");
+arcWrap.setVisibility(android.view.View.GONE);
+        stateLabel.setText("PIRT HAZIR");
         stateLabel.setTextColor(JarvisUi.TEXT_SEC);
         stateLabel.setTextSize(10.5f);
         stateLabel.setTypeface(JarvisUi.fontMono(this));
