@@ -283,7 +283,7 @@ arcWrap.setVisibility(android.view.View.GONE);
 
         LinearLayout chipRow = new LinearLayout(this);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
-        addChip(chipRow, "BRIEF", () -> {
+        addChip(chipRow, "Özet", () -> {
             appendLog("YOU", "Daily Briefing", "#38BDF8");
             reactorView.setState(ArcReactorView.State.THINKING);
             reactorView.setActiveNode("TOOLS");
@@ -298,9 +298,9 @@ arcWrap.setVisibility(android.view.View.GONE);
                 });
             }).start();
         });
-        addChip(chipRow, "NEWS", () -> submitCommand("Search latest top world and tech news today"));
-        addChip(chipRow, "WEATHER", () -> submitCommand("What is the weather right now?"));
-        addChip(chipRow, "MEM", () -> appendLog("MEMORY", JarvisMemory.getSummary(this), "#A855F7"));
+        addChip(chipRow, "Haber", () -> submitCommand("Search latest top world and tech news today"));
+        addChip(chipRow, "Hava", () -> submitCommand("What is the weather right now?"));
+        addChip(chipRow, "Hafıza", () -> appendLog("MEMORY", JarvisMemory.getSummary(this), "#A855F7"));
         addChip(chipRow, "BOOST", () -> {
             appendLog("ROOT $", "am kill-all && drop_caches", "#00E699");
             new Thread(() -> {
@@ -311,12 +311,12 @@ arcWrap.setVisibility(android.view.View.GONE);
                 });
             }).start();
         });
-        addChip(chipRow, "SYS CHECK", () -> submitCommand("battery status"));
+        addChip(chipRow, "Pil", () -> submitCommand("battery status"));
         addChip(chipRow, "WIFI ON", () -> submitCommand("wifi on"));
         addChip(chipRow, "WIFI OFF", () -> submitCommand("wifi off"));
-        addChip(chipRow, "TORCH ON", () -> submitCommand("torch on"));
-        addChip(chipRow, "TORCH OFF", () -> submitCommand("torch off"));
-        addChip(chipRow, "CLEAR", () -> {
+        addChip(chipRow, "Feneri Aç", () -> submitCommand("torch on"));
+        addChip(chipRow, "Feneri Kapat", () -> submitCommand("torch off"));
+        addChip(chipRow, "Temizle", () -> {
             chatContainer.removeAllViews();
             GeminiBrain.clearHistory();
             appendLog("J.A.R.V.I.S.", "Console cleared, " + JarvisPrefs.getCallName(this) + ".", "#00F0FF");
