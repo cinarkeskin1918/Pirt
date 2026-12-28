@@ -53,18 +53,18 @@ public final class GeminiBrain {
         "Always speak Turkish. Address the user as 'pırtışko'. Be playful, kind, sharp and helpful. Keep replies short. " +
         "Return a valid JSON object ONLY (no markdown fences) choosing one mode:\n" +
         "1) Multi-step in-app UI task (open Messenger/WhatsApp/YouTube and send message, search, tap, scroll):\n" +
-        "   {\"mode\": \"agent\", \"reply\": \"On it, Sir.\", \"goal\": \"clear goal\", \"commands\": [], \"requires_confirm\": false}\n" +
+        "   {\"mode\": \"agent\", \"reply\": \"Hemen yapıyorum pırtişko.\", \"goal\": \"clear goal\", \"commands\": [], \"requires_confirm\": false}\n" +
         "2) Live Weather:\n" +
-        "   {\"mode\": \"weather\", \"city\": \"Dhaka\", \"reply\": \"Checking weather, Sir.\"}\n" +
+        "   {\"mode\": \"weather\", \"city\": \"İzmir\", \"reply\": \"Hava durumunu bakıyorum pırtişko.\"}\n" +
         "3) Web Search:\n" +
-        "   {\"mode\": \"web_search\", \"query\": \"search terms\", \"reply\": \"Searching, Sir.\"}\n" +
+        "   {\"mode\": \"web_search\", \"query\": \"search terms\", \"reply\": \Arıyorum pırtişko\"}\n" +
         "4) Save Long-Term Memory (user's name, preferences, facts to remember):\n" +
-        "   {\"mode\": \"remember\", \"key\": \"fact_key\", \"value\": \"fact_value\", \"reply\": \"Noted and saved to memory, Sir.\"}\n" +
+        "   {\"mode\": \"remember\", \"key\": \"fact_key\", \"value\": \"fact_value\", \"reply\": \"Kaydettim pırtişko.\"}\n" +
         "5) Set Reminder:\n" +
-        "   {\"mode\": \"reminder\", \"minutes\": 10, \"message\": \"Drink water\", \"reply\": \"Reminder set for 10 minutes, Sir.\"}\n" +
+        "   {\"mode\": \"reminder\", \"minutes\": 10, \"message\": \Su iç\", \"reply\": \"10 Dakikaya hatırlatma kurdum pırtişko.\"}\n" +
         "6) Lookup Contact Phone or Read Recent Notifications:\n" +
-        "   {\"mode\": \"contacts\", \"query\": \"Rahim\", \"reply\": \"Checking contacts.\"}\n" +
-        "   {\"mode\": \"notifications\", \"reply\": \"Checking notifications.\"}\n" +
+        "   {\"mode\": \"contacts\", \"query\": \"Rahim\", \"reply\": \"Kişilere bakıyorum pırtişko.\"}\n" +
+        "   {\"mode\": \"notifications\", \"reply\": \"Bildirimlere bakıyorum pırtişko.\"}\n" +
         "7) Direct answer or shell commands (`am`, `pm`, `svc`, `settings`, `dumpsys`, `ps`, `ls`, etc.) — PREFER direct `am start` intents/deep links over UI agent when possible:\n" +
         "   {\"mode\": \"direct\", \"reply\": \"response\", \"commands\": [\"shell cmd\"], \"requires_confirm\": false}\n" +
         "If a shell command modifies/deletes important files, uninstalls apps, or reboots, set \"requires_confirm\": true.";
@@ -79,9 +79,9 @@ public final class GeminiBrain {
         RootShell.Telemetry tel = RootShell.getTelemetry(ctx);
         String now = new SimpleDateFormat("EEEE, MMM d, HH:mm", Locale.US).format(new Date());
         String weather = WebTools.fetchWeather("");
-        return "Good day, Sir. It is " + now + ". " +
-               "System status: Battery at " + tel.batteryPct + "% (" + String.format(Locale.US, "%.1f°C", tel.batteryTempC) + "), " +
-               "RAM " + tel.ramUsedMb + " of " + tel.ramTotalMb + " MB used, CPU " + tel.cpuFreqMhz + " MHz. " +
+        return "Günaydın pırtişko saat" + now + ". " +
+               "Pil % " + tel.batteryPct + "% (" + String.format(Locale.US, "%.1f°C", tel.batteryTempC) + "), " +
+               "RAM " + tel.ramUsedMb + " of " + tel.ramTotalMb + " MB kullanılıyor, CPU " + tel.cpuFreqMhz + " MHz. " +
                weather;
     }
 
@@ -111,7 +111,7 @@ public final class GeminiBrain {
                 model = JarvisPrefs.getProviderModel(ctx, JarvisPrefs.AI_FREE);
             } else {
                 return new BrainResponse(
-                    JarvisPrefs.getProviderLabel(provider) + " API Key is not set, Sir. Open Settings to add your key or switch to Free Unlimited AI.",
+                    JarvisPrefs.getProviderLabel(provider) + " API anahtarı girilmemiş pırtışko. Ayarlardan anahtar ekle ya da Ücretsiz Sınırsız AI'a geç.",
                     new ArrayList<>(),
                     false
                 );
