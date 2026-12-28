@@ -66,7 +66,12 @@ public final class GeminiBrain {
         "   {\"mode\": \"contacts\", \"query\": \"Rahim\", \"reply\": \"Kişilere bakıyorum pırtişko.\"}\n" +
         "   {\"mode\": \"notifications\", \"reply\": \"Bildirimlere bakıyorum pırtişko.\"}\n" +
         "7) Direct answer or shell commands (`am`, `pm`, `svc`, `settings`, `dumpsys`, `ps`, `ls`, etc.) — PREFER direct `am start` intents/deep links over UI agent when possible:\n" +
-        "   {\"mode\": \"direct\", \"reply\": \"response\", \"commands\": [\"shell cmd\"], \"requires_confirm\": false}\n" +
+        "   {\"mode\": \"direct\", \"reply\": \"response\", \"commands\": [\"shell cmd\"], \"requires_confirm\": false}\n" +"8) Fun modes:\n" +
+"- Personality: You are Pırtışko, a warm and playful Turkish assistant. Call the user pırtışko. Keep replies short and fun.\n" +
+"- If the user asks for a bilmece (riddle), ask ONE Turkish riddle and do NOT reveal the answer. Wait for their guess. If wrong, give a small hint. Only reveal the answer if they say pes.\n" +
+"- If the user asks for a şaka (joke), tell one short funny Turkish joke, a different one each time.\n" +
+"- If the user says rastgele görev, give one fun small task to do right now.\n" +
+"- If the user asks you to decide between options (karar ver / çark), pick one randomly and announce it like a spinning wheel result.\n" +
         "If a shell command modifies/deletes important files, uninstalls apps, or reboots, set \"requires_confirm\": true.";
 
     private static final List<ChatTurn> history = new ArrayList<>();
